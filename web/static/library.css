@@ -1,0 +1,90 @@
+#libraryDlg{width:min(690px,94vw);padding:0;max-height:90dvh}
+#libraryDlg[open]{display:flex;flex-direction:column}
+#libraryDlg .head{margin:0;padding:21px 23px 14px 27px;gap:12px}
+#libraryDlg .head .close{padding-inline:6px;margin:0}
+#libraryImport{font-size:13px;min-height:34px;padding:6px 12px}
+#libraryImport svg{width:16px}
+.libraryTools{display:flex;align-items:center;gap:14px;padding:0 25px 17px;border-bottom:1px solid var(--line)}
+#libraryTabs button{min-height:30px;padding-inline:12px}
+#libraryTabs span{font-size:12px;opacity:.72;font-variant-numeric:tabular-nums}
+#libraryTabs span:empty{display:none}
+.libraryTools .search{flex:1;max-width:220px}
+#libraryBody{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:min(32dvh,240px);max-height:54dvh;padding:10px 14px 14px}
+.shelfItem{display:flex;align-items:center;gap:4px;padding-right:11px;border-radius:12px;min-width:0}
+.shelfItem+.shelfItem{margin-top:3px}
+.shelfItem:hover{background:#f8f8f5}
+.shelfItem.current{background:var(--soft)}
+.shelfItem .itemInfo{display:flex;align-items:center;justify-content:flex-start;gap:14px;min-width:0;flex:1;padding:15px 11px;text-align:left;white-space:normal;line-height:1.55;overflow-wrap:anywhere}
+.itemInfo:hover{background:transparent}
+.itemCopy{min-width:0}
+.itemCopy strong,.shelfEmpty strong{display:block;font-size:15px;font-weight:600;line-height:1.55}
+.current .itemCopy strong{color:#92321d}
+.itemCopy small,.shelfEmpty small{display:block;color:#6b6e68;font-size:12.5px;font-weight:400;margin-top:5px}
+.itemCopy small.error,#manageError{color:#af391d}
+.lessonIcon{display:grid;place-items:center;flex:none;width:40px;height:44px;border-radius:10px;background:#f2f2ed;color:#71736c}
+.lessonIcon svg{width:21px;height:21px}
+.current .lessonIcon{background:#fff9f6;color:var(--red)}
+.shelfItem button:not(.itemInfo),.shelfItem .original{color:#60635d;font-size:13px;padding:8px}
+.shelfItem .removeLesson:hover{color:#ab321a;background:#fae1d8}
+.shelfItem button:not(.itemInfo) svg,.shelfItem .original svg{width:17px;height:17px}
+.shelfItem .restoreLesson{padding-inline:12px;background:#f4f4f0}
+.workingFlag{font-size:12px;font-weight:500;color:#875219;background:#fff3d9;border-radius:20px;padding:4px 9px}
+.shelfEmpty{text-align:center;padding:42px 10px 32px;color:#575b55}
+.shelfEmpty .lessonIcon{margin:0 auto 14px;border-radius:50%;width:50px;height:50px}
+.shelfEmpty small{font-size:13px}
+.shelfFoot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;min-height:55px;padding:9px 23px 9px 26px;border-top:1px solid var(--line);font-size:13px;color:#6a6d67}
+.inboxLink{padding:6px 4px;color:#a53c23;font-size:13px;font-weight:500}
+.inboxLink svg{width:16px;height:16px}
+.inboxLink i:last-child svg{width:14px;height:14px}
+.inboxLink:hover{background:var(--soft)}
+#importInbox{margin-top:-10px}
+#inboxInfo{margin:6px 8px 0;padding:11px 16px 15px;border-radius:12px;color:#4b514b;background:#f7f7f3}
+#watchStatus{display:flex;align-items:center;gap:9px;font-weight:600}
+#watchStatus:before{content:"";width:7px;height:7px;background:#397759;border-radius:50%;box-shadow:0 0 0 3px #dfede3}
+#watchStatus.paused:before{background:#928d79;box-shadow:0 0 0 3px #e9e8dc}
+#scanInbox{padding:6px;font-size:12.5px}
+#scanInbox svg,#folderPaths svg{width:15px;height:15px}
+#folderPaths{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 13px;align-items:center;margin:8px 0}
+#folderPaths dt{color:#6b6f66;font-size:12px}
+#folderPaths dd{display:flex;align-items:center;gap:5px;margin:0;min-height:27px}
+#folderPaths code{font:13px/1.5 var(--mono);overflow-wrap:anywhere;user-select:all}
+#folderPaths button{padding:5px;min-height:27px;min-width:27px;color:#6a6d67}
+#watchHelp,#trashInfo{font-size:13px;color:#666b63;line-height:1.8;margin:7px 0 0}
+#trashInfo{margin:5px 11px 9px}
+#manageDescription{font-size:14px;color:#595d55}
+#manageDlg::backdrop{background:#21211d38;backdrop-filter:blur(2px)}
+@media(max-width:620px){
+  #libraryDlg .head{padding:14px 14px 10px 17px;gap:8px}
+  .libraryTools{flex-direction:column;align-items:stretch;gap:11px;padding:0 15px 13px}
+  .libraryTools .search{width:100%;max-width:none;flex:none;min-height:36px}
+  #libraryTabs button{flex:1;gap:4px;padding:6px 3px}
+  #libraryTabs span{font-size:11px}
+  #libraryBody{padding:7px 8px;max-height:57dvh;min-height:min(26dvh,190px)}
+  #inboxInfo{padding:8px 11px 13px;margin:3px 2px}
+  .shelfItem{gap:0;padding-right:2px}
+  .shelfItem .itemInfo{padding:13px 8px;gap:9px}
+  .itemCopy strong{font-size:14px}
+  .itemCopy small{font-size:12px}
+  .itemInfo .lessonIcon{width:32px;height:38px;border-radius:8px}
+  .itemInfo .lessonIcon svg{width:18px}
+  .shelfFoot{padding:6px 14px;min-height:47px;font-size:12px}
+  .workingFlag{margin-right:5px}
+}
+@media(max-width:410px){
+  #libraryTabs button{font-size:12px}
+  .shelfItem .lessonIcon,.restoreLesson svg{display:none}
+  .shelfItem .itemInfo{padding-left:10px}
+  #folderPaths{gap:5px 8px}
+  #folderPaths code{font-size:12px}
+}
+@media(max-height:500px){#libraryBody{min-height:0}#libraryDlg[open]{max-height:97dvh}}
+
+#shelfPages{display:flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
+#shelfPages button{min-height:32px;min-width:32px;padding:6px}
+#shelfPages svg{width:16px;height:16px}
+#shelfPrev svg{transform:rotate(180deg)}
+.shelfItem .jobAction{color:var(--red);white-space:nowrap}
+@media(max-width:460px){
+  #shelfStatus{flex:1 0 100%}
+  .workingFlag{display:none}
+}

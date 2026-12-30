@@ -1,0 +1,109 @@
+# Self-contained single-file Compose stack for Dockge (or any Docker host)
+# pulling prebuilt CPU images from GitHub Container Registry (ghcr.io).
+#
+# By default Karasu binds 127.0.0.1:8767 for local or reverse-proxied use.
+# For remote access over HTTPS, place it behind a TLS reverse proxy and set
+# KARASU_ORIGIN + KARASU_PASSWORD_FILE (see docs/self-hosting.md).
+services:
+  karasu:
+    image: ghcr.io/xudong-wu/karasu:0.6.0
+    user: "10001:10001"
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${KARASU_PORT:-8767}:${KARASU_PORT:-8767}"
+    depends_on:
+      speech:
+        condition: service_healthy
+      ocr:
+        condition: service_healthy
+    environment:
+      KARASU_PORT: "${KARASU_PORT:-8767}"
+      KARASU_UPLOADS: "${KARASU_UPLOADS:-2}"
+      KARASU_WORKERS: "${KARASU_WORKERS:-1}"
+      KARASU_QUEUE_SIZE: "${KARASU_QUEUE_SIZE:-12}"
+      KARASU_THREADS: "${KARASU_THREADS:-6}"
+      KARASU_SPEECH_THREADS: "${KARASU_SPEECH_THREADS:-${KARASU_THREADS:-6}}"
+      KARASU_OCR_THREADS: "${KARASU_OCR_THREADS:-${KARASU_THREADS:-6}}"
+      KARASU_SPEECH_LANGUAGE: "${KARASU_SPEECH_LANGUAGE:-ja}"
+      KARASU_YOUTUBE_PROXY: "${KARASU_YOUTUBE_PROXY:-}"
+      KARASU_INBOX: "${KARASU_INBOX:-/data/private/inbox}"
+      KARASU_PROCESSED: "${KARASU_PROCESSED:-/data/private/library}"
+    volumes:
+      - type: volume
+        source: speech-ipc
+        target: /run/karasu/speech
+        read_only: true
+        volume:
+          nocopy: true
+      - type: volume
+        source: ocr-ipc
+        target: /run/karasu/ocr
+        read_only: true
+        volume:
+          nocopy: true
+      - karasu-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    init: true
+    stop_grace_period: 15s
+    pids_limit: 512
+
+  speech:
+    image: ghcr.io/xudong-wu/karasu-speech:0.6.0-whisper-cpp
+    restart: unless-stopped
+    network_mode: none
+    user: "10001:10001"
+    read_only: true
+    init: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 512
+    stop_grace_period: 15s
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=1536m,mode=1777
+    environment:
+      KARASU_ML_DEVICE: cpu
+      KARASU_SPEECH_PROVIDER: whisper-cpp
+      KARASU_SPEECH_MODEL: builtin
+      KARASU_ML_THREADS: "${KARASU_SPEECH_THREADS:-${KARASU_THREADS:-6}}"
+      KARASU_ML_CONCURRENCY: "${KARASU_SPEECH_CONCURRENCY:-1}"
+      OPENBLAS_NUM_THREADS: "1"
+      TOKENIZERS_PARALLELISM: "false"
+    volumes:
+      - speech-ipc:/ipc
+
+  ocr:
+    image: ghcr.io/xudong-wu/karasu-ocr:0.6.0
+    restart: unless-stopped
+    network_mode: none
+    user: "10001:10001"
+    read_only: true
+    init: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 512
+    stop_grace_period: 15s
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=1536m,mode=1777
+    environment:
+      KARASU_ML_DEVICE: cpu
+      KARASU_OCR_PROVIDER: rapidocr
+      KARASU_ML_THREADS: "${KARASU_OCR_THREADS:-${KARASU_THREADS:-6}}"
+      KARASU_ML_CONCURRENCY: "${KARASU_OCR_CONCURRENCY:-1}"
+      OPENBLAS_NUM_THREADS: "1"
+    volumes:
+      - ocr-ipc:/ipc
+
+volumes:
+  speech-ipc:
+  ocr-ipc:
+  karasu-data:

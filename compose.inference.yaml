@@ -1,0 +1,132 @@
+# Reusable Compose service definitions. Pick devices via the reader's .env.
+# A private socket volume connects one service to the reader. Neither service
+# needs a network, access to lessons or access to the other service's socket.
+x-runtime: &runtime
+  network_mode: none
+  user: "10001:10001"
+  read_only: true
+  init: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 512
+  stop_grace_period: 15s
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=1536m,mode=1777
+
+# A URL opts out of the matching local service. The inactive definition is
+# omitted by normal Compose operations, including builds and offline installs.
+x-off: &off
+  profiles: ["unused"]
+  image: karasu:0.6.0
+  deploy:
+    replicas: 0
+
+x-speech: &speech
+  <<: *runtime
+  volumes:
+    - speech-ipc:/ipc
+
+x-speech-env: &speech-env
+  KARASU_ML_THREADS: "${KARASU_SPEECH_THREADS:-${KARASU_THREADS:-6}}"
+  KARASU_ML_CONCURRENCY: "${KARASU_SPEECH_CONCURRENCY:-1}"
+  KARASU_SPEECH_MODEL: "${KARASU_SPEECH_MODEL:-builtin}"
+  KARASU_SPEECH_COMPUTE_TYPE: "${KARASU_SPEECH_COMPUTE_TYPE:-}"
+  OPENBLAS_NUM_THREADS: "1"
+  TOKENIZERS_PARALLELISM: "false"
+
+x-ocr: &ocr
+  <<: *runtime
+  volumes:
+    - ocr-ipc:/ipc
+
+x-ocr-env: &ocr-env
+  KARASU_ML_THREADS: "${KARASU_OCR_THREADS:-${KARASU_THREADS:-6}}"
+  KARASU_ML_CONCURRENCY: "${KARASU_OCR_CONCURRENCY:-1}"
+  KARASU_OCR_PROVIDER: "${KARASU_OCR_PROVIDER:-rapidocr}"
+  OPENBLAS_NUM_THREADS: "1"
+
+services:
+  speech-cpu: &cpu-speech
+    <<: *speech
+    image: karasu-speech:0.6.0-whisper-cpp
+    build:
+      context: .
+      target: speech
+      args:
+        SPEECH_BASE: speech-whisper-cpp
+    environment:
+      <<: *speech-env
+      KARASU_ML_DEVICE: cpu
+      KARASU_SPEECH_PROVIDER: whisper-cpp
+
+  speech-cpu-whisper-cpp: *cpu-speech
+  speech-cpu-faster-whisper:
+    <<: *speech
+    image: karasu-speech:0.6.0-faster-whisper
+    build:
+      context: .
+      target: speech
+      args:
+        SPEECH_BASE: speech-faster-whisper
+    environment:
+      <<: *speech-env
+      KARASU_ML_DEVICE: cpu
+      KARASU_SPEECH_PROVIDER: faster-whisper
+
+  speech-cuda: &gpu-speech
+    <<: *speech
+    image: karasu-speech:0.6.0-cuda
+    build:
+      context: .
+      target: speech
+      args:
+        SPEECH_BASE: speech-cuda
+    environment:
+      <<: *speech-env
+      KARASU_ML_DEVICE: cuda
+      KARASU_SPEECH_PROVIDER: faster-whisper
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${KARASU_SPEECH_GPU_ID:-0}"]
+              capabilities: [gpu]
+
+  speech-cuda-faster-whisper: *gpu-speech
+
+  ocr-cpu:
+    <<: *ocr
+    image: karasu-ocr:0.6.0
+    build:
+      context: .
+      target: ocr
+    environment:
+      <<: *ocr-env
+      KARASU_ML_DEVICE: cpu
+
+  ocr-cuda:
+    <<: *ocr
+    image: karasu-ocr:0.6.0-cuda
+    build:
+      context: .
+      target: ocr
+      args:
+        OCR_BASE: ocr-cuda
+    environment:
+      <<: *ocr-env
+      KARASU_ML_DEVICE: cuda
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${KARASU_OCR_GPU_ID:-0}"]
+              capabilities: [gpu]
+
+  speech-cpu-remote: *off
+  speech-cuda-remote: *off
+  speech-cpu-openai-remote: *off
+  speech-cuda-openai-remote: *off
+  ocr-cpu-remote: *off
+  ocr-cuda-remote: *off

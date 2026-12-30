@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>设置 · Karasu</title>
+  <link rel="icon" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/settings.css">
+  <script src="/static/shared.js" defer></script>
+  <script src="/static/logs.js" defer></script>
+  <script src="/static/recognition.js" defer></script>
+  <script src="/static/settings.js" defer></script>
+</head>
+<body class="settingsPage">
+<header>
+  <div class="nav">
+    <a class="brand" id="returnHome" href="/" aria-label="Karasu 首页"><img src="/static/mark.svg" alt="" width="37" height="37"><b>Karasu</b><span>设置</span></a>
+    <a class="button returnLink" id="returnReader" href="/"><i data-icon="back"></i>返回精读</a>
+  </div>
+</header>
+<div class="layout">
+  <aside class="side">
+    <nav id="sections" aria-label="设置分类">
+      <a href="#reader" aria-label="阅读与播放"><i data-icon="type"></i><span>阅读<span>与播放</span></span></a>
+      <a href="#recognition" aria-label="字幕识别"><i data-icon="bars"></i><span><span>字幕</span>识别</span></a>
+      <a href="#tutor" aria-label="AI 讲解"><i data-icon="insight"></i><span><span>AI </span>讲解</span></a>
+      <a href="#models" aria-label="模型与密钥"><i data-icon="key"></i><span>模型<span>与密钥</span></span></a>
+      <a href="#anki" aria-label="Yomitan 与 Anki"><i data-icon="cards"></i><span><span>Yomitan 与 </span>Anki</span></a>
+      <a href="#privacy" aria-label="数据与隐私"><i data-icon="shield"></i><span><span>数据与</span>隐私</span></a>
+      <a href="#logs" aria-label="调试日志"><i data-icon="terminal"></i><span><span>调试</span>日志</span></a>
+      <a href="#guide" aria-label="使用指南"><i data-icon="help"></i><span><span>使用</span>指南</span></a>
+    </nav>
+  </aside>
+  <main id="panels">
+    <div id="settingsError" role="alert" hidden></div>
+    <section data-panel="reader">
+      <div class="panelTitle">
+        <h1 tabindex="-1">阅读与播放</h1>
+        <button type="button" class="textAction" id="resetReader"><i data-icon="refresh"></i>恢复默认</button>
+      </div>
+      <p class="subtitle">调整原稿的显示和回听方式。更改会自动保存在此浏览器。</p>
+      <div class="group">
+        <div class="readingPreview">
+          <div class="exampleHeader"><span>原稿预览</span><span class="timecode">00:04</span></div>
+          <p lang="ja" id="typeExample">駅まで遠いから、少し休んでから帰ろうか。<br>もうすぐ雨が降りそうだね。</p>
+        </div>
+        <div class="setting">
+          <span id="typeLabel">日文字体</span>
+          <div class="tabs" id="typeChoice" role="group" aria-labelledby="typeLabel">
+            <button data-choice="sans">黑体</button><button data-choice="serif">明朝体</button>
+          </div>
+        </div>
+        <div class="setting">
+          <label for="size">字号</label>
+          <div class="rangeControl"><input type="range" min="15" max="30" step="1" id="size"><output for="size" id="fontValue"></output></div>
+        </div>
+        <div class="setting">
+          <span id="spacingLabel">行间距</span>
+          <div class="tabs" id="spacingChoice" role="group" aria-labelledby="spacingLabel">
+            <button data-choice="compact">紧凑</button><button data-choice="standard">标准</button><button data-choice="relaxed">宽松</button>
+          </div>
+        </div>
+      </div>
+      <h2>播放与音频</h2>
+      <div class="group">
+        <label class="setting"><span>跟随视频滚动<small>打开课程时，自动定位正在播放的句子。</small></span>
+          <input id="follow" class="switch" type="checkbox" role="switch"></label>
+        <div class="setting">
+          <label for="lead">句首留白<small>多保留一点开头，避免切掉第一个音。</small></label>
+          <div class="rangeControl"><input type="range" id="lead" min="0" max="1.5" step=".05"><output for="lead" id="leadLabel"></output></div>
+        </div>
+        <div class="setting">
+          <label for="tail">句尾留白<small>回听、下载 MP3 和制卡共用这两项设置。</small></label>
+          <div class="rangeControl"><input type="range" id="tail" min="0" max="1.5" step=".05"><output for="tail" id="tailLabel"></output></div>
+        </div>
+      </div>
+    </section>
+    <section data-panel="recognition" hidden>
+      <div class="panelTitle">
+        <h1 tabindex="-1">字幕识别</h1>
+        <button type="button" class="textAction" id="resetRecognition" disabled><i data-icon="refresh"></i>恢复默认</button>
+      </div>
+      <p class="subtitle">保存后用于新任务。排队中的任务保持原设置，已有的字幕版本也会保留。</p>
+      <form id="recognitionForm" hidden>
+        <div class="group">
+          <div class="setting"><label for="speechLanguage">音频语言<small>有原字幕时，自动模式优先读取原文。</small></label>
+            <select id="speechLanguage" class="select" required></select></div>
+          <div class="setting modelSetting"><label for="speechModel">语音识别<small id="speechEngine"></small></label>
+            <select id="speechModel" class="select" required></select></div>
+          <div class="setting"><span>画面识别<small>提取日语字幕和原画时间。</small></span><strong id="ocrEngine"></strong></div>
+          <div class="setting"><label for="sensitivity">语音检测<small>自动模式会根据响度和背景噪声微调灵敏度。</small></label>
+            <select id="sensitivity" class="select"><option value="auto">自动适应</option><option value="fixed">固定阈值</option></select></div>
+        </div>
+        <p class="footnote" id="recognitionNote"></p>
+        <details id="recognitionAdvanced" class="group">
+          <summary>识别与校对参数</summary>
+          <label class="setting">
+            <span>沿用已定位的字幕区域<small>再次识别同一段视频时，跳过区域搜索。关闭后会重新查找。</small></span>
+            <input type="checkbox" id="reuseRegions" class="switch" role="switch">
+          </label>
+          <label class="setting">
+            <span>复查长时间的语音空白<small>对已有语音稿中的长空白再听一次。补充行的时间码带有点线，建议对照原声。</small></span>
+            <input type="checkbox" id="recoverGaps" class="switch" role="switch">
+          </label>
+          <label class="setting">
+            <span>快速筛查空白画面<small>在语音间隙先检查有没有文字，再按原图识别。无声片段中的小字有遗漏时可关闭。</small></span>
+            <input type="checkbox" id="screenGaps" class="switch" role="switch">
+          </label>
+          <div id="recognitionFields"></div>
+        </details>
+        <div class="saveDetection">
+          <span id="recognitionResult" role="status"></span>
+          <button type="submit" class="primary" id="saveRecognition" disabled>保存设置</button>
+        </div>
+        <h2>处理资源</h2>
+        <div id="resourceList" class="group"></div>
+        <p class="footnote">以上资源由 Docker 环境变量控制。更改后需重新创建容器。</p>
+      </form>
+      <p id="recognitionProblem" class="footnote" role="alert" hidden></p>
+    </section>
+    <section data-panel="tutor" hidden>
+      <div class="panelTitle"><h1 tabindex="-1">AI 讲解</h1></div>
+      <p class="subtitle">新讲解使用这里的默认设置。对话中可以临时切换语言和模型。</p>
+      <div class="group">
+        <div class="setting"><label for="profileLang">讲解语言</label><select id="profileLang" class="select"></select></div>
+        <label class="setting"><span>带上前后各一句<small>关闭时，仍会带上选段所在的完整句子。</small></span>
+          <input class="switch" type="checkbox" role="switch" id="profileNearby"></label>
+      </div>
+      <h2>模型选择</h2>
+      <div class="group">
+        <div class="setting" id="noModels" hidden>
+          <span>还没有讲解模型<small>连接本地模型，或使用你已有的 API 密钥。</small></span>
+          <a href="#models" class="button outline">设置模型<i data-icon="right"></i></a>
+        </div>
+        <div class="setting" id="defaultRow">
+          <label for="defaultProfile">默认模型<small>选中原文并按 A 时使用。</small></label>
+          <select id="defaultProfile" class="select"></select>
+        </div>
+        <div class="setting" id="comparisonRow">
+          <label for="comparisonProfile">对照模型<small>点「再讲」获取独立解释，已有对话不会一起发出。</small></label>
+          <select id="comparisonProfile" class="select"></select>
+        </div>
+        <a class="setting rowLink" href="#models" id="manageModels">
+          <span><i data-icon="key"></i>管理模型与密钥</span><i data-icon="right"></i>
+        </a>
+      </div>
+      <p class="footnote">只在你发起讲解或追问时向所选模型发送相关片段。云端调用可能产生费用。</p>
+    </section>
+    <section data-panel="models" hidden>
+      <div class="panelTitle">
+        <h1 tabindex="-1">模型与密钥</h1>
+        <button class="primary" id="addModel"><i data-icon="plus"></i>添加模型</button>
+      </div>
+      <p class="subtitle">管理讲解服务。每个配置可单独选择模型、地址和密钥。</p>
+      <div class="group" id="profiles"></div>
+      <div id="connectionStatus" role="status" hidden></div>
+      <a href="#tutor" class="textAction inlineLink">设置默认模型和对照模型<i data-icon="right"></i></a>
+      <div class="hint">
+        <i data-icon="shield"></i>
+        <div><strong>密钥仅保存在 Karasu 服务端</strong>
+          <p>密钥以明文写入私有文件。保存后，浏览器只显示配置状态。测试连接只发送一句问候，不会带上课程内容。</p>
+        </div>
+      </div>
+    </section>
+    <section data-panel="anki" hidden>
+      <div class="panelTitle"><h1 tabindex="-1">Yomitan 与 Anki</h1></div>
+      <p class="subtitle">用已有的词典查词，制卡时保留单词发音和整句原声。</p>
+      <div class="group">
+        <div class="setting">
+          <span>Karasu Bridge<small id="bridgeDescription">正在检查桌面插件…</small></span>
+          <div class="statusTools"><span id="bridgeStatus" class="pill">检查中</span>
+            <button id="checkBridge" title="重新检查" aria-label="重新检查插件"><i data-icon="refresh"></i></button></div>
+        </div>
+        <label class="setting" id="autoRow" hidden>
+          <span>自动附加整句原声<small>只在此浏览器生效。仅查词时不会制卡。</small></span>
+          <input id="autoAudio" class="switch" type="checkbox" role="switch">
+        </label>
+        <a class="setting rowLink" href="#reader"><span><i data-icon="bars"></i>调整句首和句尾留白</span><i data-icon="right"></i></a>
+      </div>
+      <h2>首次设置</h2>
+      <ol class="steps group">
+        <li><strong>准备 Anki 桌面版</strong><p>在运行 Karasu 的电脑上打开 Anki，安装 AnkiConnect 和随附的 Karasu Bridge。安装后重启 Anki。</p></li>
+        <li><strong>设置 Yomitan 卡片</strong><p>使用 Lapis 笔记类型，添加 <code>yomitan</code> 标签。把原句写入 <code>Sentence</code>，单词发音写入 <code>ExpressionAudio</code>，留空 <code>SentenceAudio</code>。</p></li>
+        <li><strong>在精读页保存</strong><p>按住扫描键查词，点 Yomitan 的 ＋。匹配成功会收到提示。两分钟内有效，收起弹窗后保留 12 秒。</p></li>
+      </ol>
+      <p class="footnote">多段音频都能匹配或原字段已有内容时，自动附加会跳过。可在桌面模式下用「手动制卡」补录，也可直接下载 MP3。</p>
+    </section>
+    <section data-panel="privacy" hidden>
+      <div class="panelTitle"><h1 tabindex="-1">数据与隐私</h1></div>
+      <p class="subtitle">查看学习资料的保存位置，以及每项操作会发送的内容。</p>
+      <div class="group">
+        <div class="setting"><span>此浏览器的对话记录<small id="historyInfo"></small></span>
+          <button class="outline danger" id="clearHistory">清空对话</button></div>
+        <div class="setting"><span>课程与字幕<small>视频、音频、字幕和收藏保存在课程存储目录。收件箱的原件入库后会移出收件箱。在「课程库」中可下载原件、改名或恢复已删除的课程。</small></span></div>
+        <div class="setting"><span>视频处理<small id="videoPolicy">正在读取配置…</small></span></div>
+        <div class="setting"><span>AI 讲解与字幕校对<small>讲解模型只收到选段、原句、词形提示、可选的上下句和必要的问答；手动触发「AI 校对当前字幕」时，所选模型会收到分段字幕文本、相邻上下文及已有的画面 OCR 参考文字。两者均不会发送视频、音频或 Anki 数据，且与语音/画面识别分别配置。</small></span></div>
+        <div class="setting"><span>Anki<small>自动附加只处理插件报告且有匹配选段的新笔记。「手动制卡」会在你打开时读取可用的近期笔记。</small></span></div>
+      </div>
+    </section>
+    <section data-panel="logs" hidden>
+      <div class="panelTitle">
+        <h1 tabindex="-1">调试日志</h1>
+        <button type="button" class="outline" id="copyLogs" disabled><i data-icon="copy"></i>复制日志</button>
+      </div>
+      <p class="subtitle">查看导入、下载和处理进度，或排查模型连接问题。</p>
+      <div class="group logBox">
+        <div class="logHead">
+          <div class="logInfo">
+            <strong id="logVersion">Karasu</strong>
+            <span id="logProxy"></span>
+          </div>
+          <div class="logTools">
+            <button type="button" id="liveLogs" aria-pressed="true" title="暂停自动刷新">自动刷新</button>
+            <button type="button" id="refreshLogs" aria-label="立即刷新" title="立即刷新"><i data-icon="refresh"></i></button>
+          </div>
+        </div>
+        <div class="logFilters">
+          <div id="logLevels" class="tabs" role="group" aria-label="日志级别">
+            <button data-level="all" aria-pressed="true" class="selected">全部</button>
+            <button data-level="error" aria-pressed="false">错误</button>
+            <button data-level="warn" aria-pressed="false">警告</button>
+          </div>
+          <a class="button" href="#logs" id="logScope" title="查看所有课程" hidden>本课<i data-icon="close"></i></a>
+          <span id="logCount" role="status"></span>
+        </div>
+        <p class="logError" id="logError" role="alert" hidden></p>
+        <ol id="logEntries" aria-label="最近事件"></ol>
+        <p id="logEmpty">正在读取日志…</p>
+      </div>
+      <p class="footnote">此处仅显示本次启动后最近 <span id="logLimit">200</span> 条事件，时间按本机显示。复制内容不含链接、文件名、课程编号、密钥或对话。容器日志由 Docker 单独保留。</p>
+    </section>
+    <section data-panel="guide" hidden>
+      <div class="panelTitle"><h1 tabindex="-1">使用指南</h1></div>
+      <p class="subtitle">从试读示例开始，或导入自己有权使用的材料。</p>
+      <div class="group guide">
+        <details open><summary>如何精听和取词？</summary>
+          <p>点时间或日文即可从该行播放。拖选文字不会跳转。使用 Yomitan 已配置的扫描键查词，通常是 Shift。<a href="#anki">设置制卡与原声</a></p></details>
+        <details><summary>如何批量导入和管理课程？</summary>
+          <p>打开「课程库 → 收件箱」。把视频和同名的 SRT 或 VTT 放在一起，例如「散歩.mp4」与「散歩.srt」。写入中的文件请先使用 .part 扩展名。入库后，原件、字幕版本和音频保存在同一门课程中。</p>
+          <p>在「全部课程」中可搜索、下载原件、改名或移到回收站。恢复课程会保留链接和收藏。永久删除前请确认已保存需要的原件。</p></details>
+        <details><summary>如何让 AI 解释一个长句？</summary>
+          <p>先<a href="#models">添加讲解模型</a>。拖选最多 8 行原稿，点「讲解选段」或按 A。没有选区时讲解当前行。按 Enter 追问，Shift + Enter 换行。点原稿上方的历史图标继续对话。</p></details>
+        <details><summary>如何识别、校对和导出字幕？</summary>
+          <p>从原稿右上角的「···」可使用 AI 校对当前字幕、识别语音、重新框选画面、载入 SRT / VTT 或导出 TXT 和 SRT。AI 校对会跳过已人工核对的行，并将修正结果自动另存为新版本。在「字幕识别」中选择音频语言和模型，日语模式还会查找反复出现的字幕区域。识别文字和时间可能有误，可点「原画」定格，或点「校对」手动调整。</p></details>
+        <details><summary>一句话被分成了好几行怎么办？</summary>
+          <p>打开原稿上方的字幕版本菜单，选「生成整句精读」。合并后的版本可单独编辑，随时可以切换回原版。</p></details>
+      </div>
+      <h2>精读快捷键</h2>
+      <div class="group shortcuts">
+        <span>播放或暂停<kbd>空格</kbd></span><span>上句或下句<kbd>← / →</kbd></span>
+        <span>回听本句<kbd>R</kbd></span><span>单句循环<kbd>L</kbd></span>
+        <span>讲解选段或当前句<kbd>A</kbd></span><span>校对字幕<kbd>E</kbd></span>
+        <span>搜索原稿<kbd>/</kbd></span><span>使用指南<kbd>?</kbd></span>
+      </div>
+    </section>
+  </main>
+</div>
+<dialog id="profilesDlg" aria-labelledby="modelTitle">
+  <div class="head"><h2 id="modelTitle">添加模型</h2><button type="button" class="close" aria-label="关闭" id="dismissModel"><i data-icon="close"></i></button></div>
+  <form id="modelForm" autocomplete="off">
+    <div class="modelPair">
+      <label class="field">接口类型<select id="providerType" required></select></label>
+      <label class="field">配置名称<input id="profileName" required maxlength="60" placeholder="例如，日语老师"></label>
+    </div>
+    <label class="field">API 基础地址<input id="providerBase" type="url" maxlength="360" required spellcheck="false" autocomplete="off"></label>
+    <small id="providerSuffix"></small>
+    <label class="field" id="providerIdBox">模型 ID<input id="providerId" required maxlength="160" placeholder="填写服务提供的模型名称" spellcheck="false" autocomplete="off"></label>
+    <div class="modelPair" id="providerOptions" hidden>
+      <label class="field" id="modelChoices">模型<select id="presetModel"></select></label>
+      <label class="field" id="effortChoices">思考强度<select id="presetEffort"></select></label>
+    </div>
+    <label class="check" id="fileKeyBox" hidden><input type="checkbox" id="fileKey">使用该接口专属的服务端密钥文件</label>
+    <label class="field" id="keyBox">API 密钥<input id="providerKey" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="none" maxlength="2048"></label>
+    <label class="check" id="clearKeyBox" hidden><input type="checkbox" id="clearKey">清除已保存的密钥</label>
+    <label class="check" id="makeDefaultBox"><input type="checkbox" id="makeDefault">设为默认讲解模型</label>
+    <p id="profileFeedback" role="alert" hidden></p>
+    <footer>
+      <button type="button" id="deleteProfile" class="danger"><i data-icon="trash"></i>删除</button>
+      <div class="fill"></div>
+      <button type="button" id="cancelModel">取消</button>
+      <button class="primary" id="saveProfile" type="submit">保存模型</button>
+    </footer>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

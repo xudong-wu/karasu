@@ -1,0 +1,13 @@
+# Optional override for a trusted TLS proxy on this machine.
+# The base Compose file still publishes only to the host loopback.
+services:
+  karasu:
+    environment:
+      KARASU_ORIGIN: "${KARASU_ORIGIN:?Set the public HTTPS origin}"
+      KARASU_PASSWORD_FILE: /run/secrets/karasu_password
+    secrets:
+      - karasu_password
+
+secrets:
+  karasu_password:
+    file: "${KARASU_PASSWORD_FILE:?Set the host path to a readable secret}"

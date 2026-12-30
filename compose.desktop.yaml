@@ -1,0 +1,97 @@
+# Optional Linux desktop integration. Start this file by itself, on the same
+# computer as Anki. The container shares networking and a single private data
+# directory. It does not mount the collection, user home or Docker socket.
+services:
+  karasu:
+    image: karasu:0.6.0
+    build:
+      context: .
+    network_mode: host
+    user: "${KARASU_UID:?Set KARASU_UID}:${KARASU_GID:?Set KARASU_GID}"
+    depends_on:
+      speech:
+        condition: service_healthy
+        required: false
+      ocr:
+        condition: service_healthy
+        required: false
+    environment:
+      KARASU_UPLOADS: "${KARASU_UPLOADS:-2}"
+      KARASU_WORKERS: "${KARASU_WORKERS:-1}"
+      KARASU_QUEUE_SIZE: "${KARASU_QUEUE_SIZE:-12}"
+      KARASU_RETRIES: "${KARASU_RETRIES:-2}"
+      KARASU_RETRY_SECONDS: "${KARASU_RETRY_SECONDS:-10}"
+      KARASU_THREADS: "${KARASU_THREADS:-6}"
+      KARASU_SPEECH_THREADS: "${KARASU_SPEECH_THREADS:-${KARASU_THREADS:-6}}"
+      KARASU_SPEECH_CONCURRENCY: "${KARASU_SPEECH_CONCURRENCY:-1}"
+      KARASU_SPEECH_DEVICE: "${KARASU_SPEECH_DEVICE:-${KARASU_DEVICE:-cpu}}"
+      KARASU_SPEECH_PROVIDER: "${KARASU_SPEECH_PROVIDER:-}"
+      KARASU_SPEECH_MODEL: "${KARASU_SPEECH_MODEL:-}"
+      KARASU_SPEECH_URL: "${KARASU_SPEECH_URL:-}"
+      KARASU_SPEECH_API_KEY: "${KARASU_SPEECH_API_KEY:-}"
+      KARASU_SPEECH_API_KEY_FILE: "${KARASU_SPEECH_API_KEY_FILE:-}"
+      KARASU_SPEECH_ALLOW_HTTP: "${KARASU_SPEECH_ALLOW_HTTP:-}"
+      KARASU_SPEECH_MAX_REQUESTS: "${KARASU_SPEECH_MAX_REQUESTS:-}"
+      KARASU_SPEECH_TIMEOUT_SECONDS: "${KARASU_SPEECH_TIMEOUT_SECONDS:-}"
+      KARASU_OCR_THREADS: "${KARASU_OCR_THREADS:-${KARASU_THREADS:-6}}"
+      KARASU_OCR_CONCURRENCY: "${KARASU_OCR_CONCURRENCY:-1}"
+      KARASU_OCR_DEVICE: "${KARASU_OCR_DEVICE:-cpu}"
+      KARASU_OCR_PROVIDER: "${KARASU_OCR_PROVIDER:-}"
+      KARASU_OCR_MODEL: "${KARASU_OCR_MODEL:-}"
+      KARASU_OCR_URL: "${KARASU_OCR_URL:-}"
+      KARASU_OCR_API_KEY: "${KARASU_OCR_API_KEY:-}"
+      KARASU_OCR_API_KEY_FILE: "${KARASU_OCR_API_KEY_FILE:-}"
+      KARASU_OCR_ALLOW_HTTP: "${KARASU_OCR_ALLOW_HTTP:-}"
+      KARASU_OCR_MAX_REQUESTS: "${KARASU_OCR_MAX_REQUESTS:-}"
+      KARASU_OCR_TIMEOUT_SECONDS: "${KARASU_OCR_TIMEOUT_SECONDS:-}"
+      KARASU_SPEECH_LANGUAGE: "${KARASU_SPEECH_LANGUAGE:-ja}"
+      KARASU_MAX_VIDEO_MIB: "${KARASU_MAX_VIDEO_MIB:-4096}"
+      KARASU_MAX_VIDEO_MINUTES: "${KARASU_MAX_VIDEO_MINUTES:-240}"
+      KARASU_TRANSFER_MINUTES: "${KARASU_TRANSFER_MINUTES:-120}"
+      KARASU_TIMEOUT_MINUTES: "${KARASU_TIMEOUT_MINUTES:-240}"
+      KARASU_PORT: "${KARASU_PORT:-8767}"
+      KARASU_YOUTUBE_PROXY: "${KARASU_YOUTUBE_PROXY:-}"
+      KARASU_CONTAINER: "0"
+      KARASU_DATA: /data
+      KARASU_INBOX: "${KARASU_INBOX:-/data/inbox}"
+      KARASU_PROCESSED: "${KARASU_PROCESSED:-/data/library}"
+      TMPDIR: /data
+    volumes:
+      - type: volume
+        source: speech-ipc
+        target: /run/karasu/speech
+        read_only: true
+        volume:
+          nocopy: true
+      - type: volume
+        source: ocr-ipc
+        target: /run/karasu/ocr
+        read_only: true
+        volume:
+          nocopy: true
+      - type: bind
+        source: "${KARASU_DESKTOP_DIR:-${HOME}/.local/share/karasu}"
+        target: /data
+        bind:
+          create_host_path: false
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    init: true
+    stop_grace_period: 15s
+    pids_limit: 512
+  speech:
+    extends:
+      file: compose.inference.yaml
+      service: "speech-${KARASU_SPEECH_DEVICE:-${KARASU_DEVICE:-cpu}}${KARASU_SPEECH_PROVIDER:+-${KARASU_SPEECH_PROVIDER}}${KARASU_SPEECH_URL:+-remote}"
+  ocr:
+    extends:
+      file: compose.inference.yaml
+      service: "ocr-${KARASU_OCR_DEVICE:-cpu}${KARASU_OCR_URL:+-remote}"
+volumes:
+  speech-ipc:
+  ocr-ipc:

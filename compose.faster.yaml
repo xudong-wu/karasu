@@ -1,0 +1,14 @@
+# Compatibility override. New deployments can set KARASU_SPEECH_PROVIDER.
+services:
+  karasu:
+    environment:
+      KARASU_SPEECH_DEVICE: cpu
+      KARASU_SPEECH_PROVIDER: faster-whisper
+      KARASU_SPEECH_MODEL: "${KARASU_SPEECH_MODEL:?Set a local CTranslate2 model name}"
+  speech:
+    extends:
+      file: compose.inference.yaml
+      service: speech-cpu-faster-whisper
+    cap_drop: !reset [ALL]
+    security_opt: !reset ["no-new-privileges:true"]
+    deploy: !reset null

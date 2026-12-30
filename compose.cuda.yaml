@@ -1,0 +1,13 @@
+# Compatibility override. New deployments can use KARASU_SPEECH_DEVICE=cuda.
+services:
+  karasu:
+    environment:
+      KARASU_SPEECH_DEVICE: cuda
+      KARASU_SPEECH_PROVIDER: faster-whisper
+      KARASU_SPEECH_MODEL: "${KARASU_SPEECH_MODEL:?Set a local CTranslate2 model name}"
+  speech:
+    extends:
+      file: compose.inference.yaml
+      service: speech-cuda
+    cap_drop: !reset [ALL]
+    security_opt: !reset ["no-new-privileges:true"]

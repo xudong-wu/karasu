@@ -1,0 +1,128 @@
+{
+  "chat": {
+    "name": "OpenAI 兼容",
+    "format": "chat",
+    "base": "http://127.0.0.1:8080/v1",
+    "suffix": "/chat/completions",
+    "auth": "bearer",
+    "local": {
+      "temperature": 0.3,
+      "max_tokens": 700
+    }
+  },
+  "ollama": {
+    "name": "Ollama",
+    "format": "ollama",
+    "base": "http://127.0.0.1:11434/api",
+    "suffix": "/chat",
+    "auth": "bearer",
+    "params": {
+      "think": false,
+      "options": {
+        "num_predict": 700,
+        "temperature": 0.3,
+        "num_ctx": 8192
+      }
+    }
+  },
+  "deepseek": {
+    "name": "DeepSeek",
+    "format": "chat",
+    "base": "https://api.deepseek.com",
+    "suffix": "/chat/completions",
+    "auth": "bearer",
+    "fixed": true,
+    "keyRequired": true,
+    "keyFile": "deepseek.key",
+    "models": {
+      "deepseek-flash": "DeepSeek Flash",
+      "deepseek-v4-pro": "DeepSeek V4 Pro"
+    },
+    "defaultModel": "deepseek-flash",
+    "params": {
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    "efforts": {
+      "none": {
+        "name": "关闭",
+        "params": {
+          "max_tokens": 700,
+          "thinking": {
+            "type": "disabled"
+          }
+        }
+      },
+      "low": {
+        "name": "低",
+        "params": {
+          "max_tokens": 2048,
+          "thinking": {
+            "type": "enabled"
+          },
+          "reasoning_effort": "low"
+        }
+      },
+      "high": {
+        "name": "高 · 深入讲解",
+        "params": {
+          "max_tokens": 3072,
+          "thinking": {
+            "type": "enabled"
+          },
+          "reasoning_effort": "high"
+        }
+      },
+      "max": {
+        "name": "最高",
+        "params": {
+          "max_tokens": 8192,
+          "thinking": {
+            "type": "enabled"
+          },
+          "reasoning_effort": "max"
+        }
+      }
+    }
+  },
+  "responses": {
+    "name": "OpenAI Responses",
+    "format": "responses",
+    "base": "https://api.openai.com/v1",
+    "suffix": "/responses",
+    "auth": "bearer",
+    "keyRequired": true,
+    "params": {
+      "max_output_tokens": 2048,
+      "store": false
+    }
+  },
+  "anthropic": {
+    "name": "Anthropic Claude",
+    "format": "messages",
+    "base": "https://api.anthropic.com/v1",
+    "suffix": "/messages",
+    "auth": "x-api-key",
+    "keyRequired": true,
+    "headers": {
+      "anthropic-version": "2023-06-01"
+    },
+    "params": {
+      "max_tokens": 800
+    }
+  },
+  "gemini": {
+    "name": "Google Gemini",
+    "format": "generate",
+    "base": "https://generativelanguage.googleapis.com/v1beta",
+    "suffix": "/models/{model}:streamGenerateContent?alt=sse",
+    "auth": "x-goog-api-key",
+    "keyRequired": true,
+    "params": {
+      "generationConfig": {
+        "maxOutputTokens": 2048
+      }
+    }
+  }
+}

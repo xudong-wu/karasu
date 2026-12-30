@@ -1,0 +1,61 @@
+package diagnostics
+
+// Keep the catalog closed to data from users, workers and remote providers.
+var (
+	Resumed        = Kind{"import.resume", "导入", "info", "已恢复未完成的任务。"}
+	Cancelled      = Kind{"import.cancel", "导入", "info", "任务已取消，原件与已有字幕已保留。"}
+	Backoff        = Kind{"import.backoff", "导入", "warn", "遇到临时错误，稍后自动重试。"}
+	JobTimeout     = Kind{"video.timeout", "视频", "error", "任务超过处理时限。"}
+	MultiRegion    = Kind{"ocr.regions", "字幕", "info", "检测到多个字幕区域。"}
+	Recovered      = Kind{"speech.recovered", "字幕", "info", "复查长空白时补充了语音，请对照原声。"}
+	Adaptive       = Kind{"speech.adaptive", "字幕", "info", "已根据声音和背景噪声调整语音检测。"}
+	Ready          = Kind{"service.ready", "服务", "info", "服务已启动。"}
+	Rejected       = Kind{"import.rejected", "导入", "error", "未能创建课程。请检查输入格式、文件大小和处理设置。"}
+	Queued         = Kind{"import.queued", "导入", "info", "视频已加入处理队列。"}
+	Subtitle       = Kind{"import.subtitles", "导入", "info", "字幕已导入。"}
+	Retried        = Kind{"import.retry", "导入", "info", "已重新加入处理队列。"}
+	Inbox          = Kind{"inbox.accepted", "收件箱", "info", "文件已保存到课程库。"}
+	InboxFailed    = Kind{"inbox.failed", "收件箱", "error", "未能自动入库。请在收件箱查看原因。"}
+	InboxRead      = Kind{"inbox.unreadable", "收件箱", "error", "无法读取收件箱，请检查挂载目录和权限。"}
+	YouTube        = Kind{"youtube.start", "下载", "info", "正在通过 yt-dlp 下载 YouTube 视频。"}
+	Direct         = Kind{"direct.start", "下载", "info", "正在下载视频直链。"}
+	Downloaded     = Kind{"download.saved", "下载", "info", "视频已保存。"}
+	NoTool         = Kind{"youtube.tool", "下载", "error", "无法启动 yt-dlp，请检查镜像中的下载工具。"}
+	Challenge      = Kind{"youtube.challenge", "下载", "error", "YouTube 要求登录或进行验证。可改用有权保存的本地文件。"}
+	Unavailable    = Kind{"youtube.unavailable", "下载", "error", "YouTube 视频不可用，请检查链接与访问权限。"}
+	Format         = Kind{"youtube.format", "下载", "error", "未找到可下载的视频格式，请检查视频来源或更新镜像。"}
+	Extract        = Kind{"youtube.extract", "下载", "error", "yt-dlp 无法解析视频，请检查镜像版本或改用本地文件。"}
+	Captions       = Kind{"youtube.captions", "字幕", "warn", "在线字幕请求失败，继续按所选方式提取字幕。"}
+	Speech         = Kind{"speech.ready", "字幕", "info", "已生成语音识别稿。"}
+	SpeechEmpty    = Kind{"speech.empty", "字幕", "warn", "未检测到清晰的语音。"}
+	RouteChanged   = Kind{"ml.changed", "字幕", "warn", "识别服务已变更。请确认数据发送范围后手动重试。"}
+	SpeechService  = Kind{"speech.service", "字幕", "error", "语音服务不可用。请检查服务状态、模型、接口地址与鉴权。"}
+	OCRService     = Kind{"ocr.service", "字幕", "error", "画面识别服务不可用。请检查服务状态、模型、接口地址与鉴权。"}
+	InferenceLimit = Kind{"ml.limit", "字幕", "warn", "本次处理已达到外部识别请求上限。可调整上限或改用本地识别。"}
+	MLFormat       = Kind{"ml.format", "字幕", "warn", "识别服务的输出格式不兼容。语音需要时间戳，画面需要结构化文字。"}
+	SpeechFailed   = Kind{"speech.failed", "字幕", "warn", "语音识别未完成。请检查模型和可用内存。"}
+	Region         = Kind{"ocr.region", "字幕", "info", "已定位多次出现的画面字幕区域。"}
+	Sparse         = Kind{"video.sparse", "视频", "warn", "字幕覆盖时间较短或存在较长空段，可能有遗漏。"}
+	Reset          = Kind{"network.reset", "下载", "error", "下载连接被重置。请检查容器网络及代理设置后重试。"}
+	Refused        = Kind{"network.refused", "下载", "error", "连接被拒绝。请检查服务地址、代理端口和容器网络。"}
+	Proxy          = Kind{"network.proxy", "下载", "error", "无法通过代理连接，请检查容器能否访问代理地址和端口。"}
+	DNS            = Kind{"network.dns", "下载", "error", "域名解析失败，请检查容器的 DNS 和网络连接。"}
+	Timeout        = Kind{"network.timeout", "下载", "error", "下载超时，请检查网络后重试。"}
+	TLS            = Kind{"network.tls", "下载", "error", "TLS 连接失败，请检查证书、系统时间和网络设置。"}
+	Network        = Kind{"network.unreachable", "下载", "error", "网络连接失败，请检查容器网络及代理设置。"}
+	Denied         = Kind{"download.denied", "下载", "error", "来源拒绝访问，请检查视频权限或直链是否已过期。"}
+	Limited        = Kind{"download.rate_limit", "下载", "error", "来源限制了请求频率，请稍后再试。"}
+	HTTPError      = Kind{"download.http", "下载", "error", "来源返回了异常的 HTTP 状态，请检查链接。"}
+	Invalid        = Kind{"direct.invalid", "下载", "error", "直链必须指向公开的视频文件，请检查地址和重定向。"}
+	TooLarge       = Kind{"download.size", "下载", "error", "视频超过当前配置的导入上限。"}
+	Storage        = Kind{"storage.failed", "存储", "error", "文件未能写入，请检查存储空间和目录权限。"}
+	DownloadFailed = Kind{"download.failed", "下载", "error", "下载未完成，请重试或改用本地文件。"}
+	Processing     = Kind{"video.start", "视频", "info", "正在准备视频、音频和字幕。"}
+	Worker         = Kind{"video.worker", "视频", "error", "视频处理进程不可用，请检查处理配置和运行环境。"}
+	VideoFailed    = Kind{"video.failed", "视频", "error", "视频处理未完成，请检查媒体格式和字幕设置。"}
+	Review         = Kind{"video.review", "视频", "warn", "视频已处理，需要检查字幕或重新框选。"}
+	Complete       = Kind{"video.ready", "视频", "info", "视频与字幕已就绪。"}
+	ModelOK        = Kind{"model.complete", "模型", "info", "模型请求已完成。"}
+	ModelFailed    = Kind{"model.failed", "模型", "error", "模型请求失败，请检查模型配置、网络和服务状态。"}
+	AuthFailed     = Kind{"auth.failed", "安全", "warn", "远程登录验证失败。"}
+)

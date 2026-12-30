@@ -1,0 +1,12 @@
+# Optional local speech models. The reader validates the same names it offers.
+x-models: &models
+  volumes:
+    - type: bind
+      source: "${KARASU_MODELS_DIR:?Set a dedicated local model directory}"
+      target: /models
+      read_only: true
+      bind:
+        create_host_path: false
+services:
+  karasu: *models
+  speech: *models

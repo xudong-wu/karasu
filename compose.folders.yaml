@@ -1,0 +1,26 @@
+# Optional override for dedicated directories on a Linux host. This
+# replaces the /data named volume. See docs/self-hosting.md before switching.
+services:
+  karasu:
+    user: "${KARASU_UID:?Set KARASU_UID}:${KARASU_GID:?Set KARASU_GID}"
+    environment:
+      KARASU_DATA: /data
+      KARASU_INBOX: /inbox
+      KARASU_PROCESSED: /processed
+      TMPDIR: /data
+    volumes:
+      - type: bind
+        source: "${KARASU_DATA:?Set a private state directory on the host}"
+        target: /data
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${KARASU_INBOX:?Set a host inbox directory}"
+        target: /inbox
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${KARASU_PROCESSED:?Set a host library directory}"
+        target: /processed
+        bind:
+          create_host_path: false

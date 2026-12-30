@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karasu · 日语精读</title>
+<link rel="icon" href="/static/mark.svg"><link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/tutor.css">
+<link rel="stylesheet" href="/static/library.css">
+<script src="/static/shared.js" defer></script>
+<script src="/static/app.js" defer></script>
+<script src="/static/tutor.js" defer></script>
+<script src="/static/library.js" defer></script>
+</head>
+<body>
+<header><div class="nav">
+  <button class="brand" id="home"><img src="/static/mark.svg" alt="" width="37" height="37"><b>Karasu</b><span>日语精读</span></button>
+  <div class="navTools">
+    <button id="library" aria-label="课程库" title="课程库"><i data-icon="books"></i><span>课程库</span></button>
+    <button id="bring" class="primary"><i data-icon="plus"></i>导入</button>
+    <a href="/settings" id="preferences" class="button settingsLink" title="设置" aria-label="设置"><i data-icon="gear"></i></a>
+  </div>
+</div></header>
+<main id="workspace" hidden>
+  <section class="viewer">
+    <div class="info">
+      <div class="byline"><i data-icon="headset"></i><span id="channel"></span><em></em><span id="duration"></span></div>
+      <h1 lang="ja" id="title"></h1>
+    </div>
+    <section id="readingCard" hidden>
+      <div class="sectionRow"><h3>当前句</h3><div class="fill"></div><span class="numeric" id="readingTime"></span></div>
+      <blockquote id="readingLine" lang="ja"></blockquote>
+      <div class="sectionRow">
+        <button id="readPrev" title="上一句" aria-label="上一句"><i data-icon="prev"></i></button>
+        <button id="readNext" title="下一句" aria-label="下一句"><i data-icon="next"></i></button>
+        <div class="fill"></div>
+        <button id="readExplain" class="dark"><i data-icon="insight"></i>讲解本句</button>
+      </div>
+      
+    </section>
+    <div id="player">
+      <video id="video" preload="auto" playsinline aria-label="视频播放器"></video>
+      <button id="centerPlay" title="播放视频" aria-label="播放视频"><i data-icon="play"></i></button>
+      <div class="transport">
+        <input type="range" min="0" max="1" value="0" step=".01" id="position" aria-label="视频进度">
+        <div class="controlRow">
+          <button id="play" title="播放或暂停（空格）" aria-label="播放"><i data-icon="play"></i></button>
+          <button id="volume" title="静音" aria-label="静音" aria-pressed="false"><i data-icon="sound"></i></button>
+          <div class="timer"><span id="now">00:00</span> / <span id="total"></span></div>
+          <div class="fill"></div>
+          <select id="speed" title="播放速度" aria-label="播放速度"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value=".9">0.9×</option><option selected value="1">1.0×</option><option value="1.15">1.15×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2.0×</option></select>
+          <button id="fullscreen" title="全屏" aria-label="全屏"><i data-icon="expand"></i></button>
+        </div>
+      </div>
+    </div>
+    <section id="clipbar">
+      <div class="sectionRow"><h3>本句音频</h3><span id="interval" class="numeric"></span><div class="fill"></div><span id="yomiAssist" hidden role="status"><b></b><span></span></span></div>
+      <div class="wave"><button id="listen" class="round" title="只听本句（R）" aria-label="只听本句"><i data-icon="play"></i></button><canvas id="wave" aria-label="本句波形"></canvas><span id="clipSeconds" class="numeric"></span></div>
+      <div class="actionRow">
+        <button id="prev" title="上一句（←）" aria-label="上一句"><i data-icon="prev"></i></button>
+        <button id="next" title="下一句（→）" aria-label="下一句"><i data-icon="next"></i></button>
+        <button id="repeat" title="单句循环（L）" aria-pressed="false"><i data-icon="repeat"></i><span>循环</span></button>
+        <div class="fill"></div>
+        <a class="button outline" id="mp3" download><i data-icon="download"></i>MP3</a>
+        <button class="dark" id="anki"><i data-icon="cards"></i>手动制卡</button>
+      </div>
+    </section>
+    <aside id="notice" class="notice" hidden>
+      <p></p>
+      <div class="noticeActions" hidden><button id="viewLogs">查看日志</button><button id="cancelJob" class="outline" hidden>取消处理</button><button id="retry" class="outline">重试</button></div>
+    </aside>
+  </section>
+  <section class="paper">
+    <div class="paperHeader">
+      <div class="sectionRow"><h2>日文原稿</h2><span class="count" id="count"></span><div class="fill"></div>
+        <label id="trackChoice"><i data-icon="layers"></i><select id="tracks" aria-label="字幕版本"></select></label>
+        <button id="recentTutor" title="最近的 AI 对话" aria-label="最近的 AI 对话"><i data-icon="history"></i></button>
+        <button id="settings" aria-label="字幕工具与导出" title="字幕工具与导出"><i data-icon="more"></i></button>
+      </div>
+      <div class="filters">
+        <div class="tabs" id="filters" role="group" aria-label="原稿筛选"><button data-filter="all" class="selected" aria-pressed="true">全部</button><button data-filter="star" aria-pressed="false">收藏</button><button data-filter="todo" aria-pressed="false">待校对</button></div>
+        <label class="search"><i data-icon="search"></i><input id="find" type="search" placeholder="搜索原文" autocomplete="off" aria-label="搜索原文"></label>
+        <button id="sync" title="跟随播放" aria-label="跟随播放" aria-pressed="true"><i data-icon="sync"></i></button>
+      </div>
+    </div>
+    <div id="lines"></div>
+    <div class="paperFoot"><span><i data-icon="cursor"></i><kbd>Shift</kbd> 取词 <span id="yomiTip"></span></span><div class="fill"></div><button id="explain" title="拖选日文讲解选段，或直接讲解本句（A）" aria-keyshortcuts="A"><i data-icon="insight"></i><b>AI 讲解</b></button><button id="frame" title="暂停并查看原画面"><i data-icon="frame"></i>原画</button><button id="copy"><i data-icon="copy"></i>复制</button><button id="edit" title="编辑正文与时间（E）"><i data-icon="edit"></i>校对</button></div>
+  </section>
+</main>
+<main class="splash" id="empty" hidden>
+  <div class="welcome">
+    <h1>从一句日语开始</h1>
+    <p>导入视频或字幕，逐句回听，用 Yomitan 查词。选中原文即可请 AI 讲解，还能接着追问。</p>
+    <button class="primary" id="first"><i data-icon="plus"></i>导入视频或字幕</button>
+  </div>
+  <button class="exampleLesson" id="demo" aria-label="试读示例，雨の帰り道">
+    <span class="exampleTitle"><i data-icon="books"></i>试读示例<span class="fill"></span><span>6 行 · 仅字幕</span></span>
+    <strong lang="ja">雨の帰り道</strong>
+    <span lang="ja">今日は一日中、よく歩いたね。</span>
+    <span lang="ja">駅まで遠いから、少し<mark>休んでから</mark>帰ろうか。</span>
+    <span class="sampleLink">打开示例原稿<i data-icon="right"></i></span>
+  </button>
+</main>
+
+<dialog id="importDlg" aria-labelledby="importHeading">
+  <div class="head"><h2 id="importHeading">导入课程</h2></div>
+  <form id="importForm">
+    <div class="tabs" id="types" role="group" aria-label="导入类型"><button type="button" class="selected" aria-pressed="true" data-type="url">视频链接</button><button type="button" aria-pressed="false" data-type="file">本地视频</button><button type="button" aria-pressed="false" data-type="subtitles">仅字幕</button></div>
+    <label class="field" id="urlBox">YouTube 或视频直链<input name="url" type="url" required placeholder="https://www.youtube.com/watch?v=…"></label>
+    <label class="drop" id="fileBox" hidden><i data-icon="upload"></i><strong id="fileName">拖入视频，或点击选择</strong><small id="uploadLimit">MP4 · WebM · MKV · MOV</small><input class="srOnly" type="file" name="file" accept="video/*,.mkv,.m4v,.ts,.avi" disabled></label>
+    <label class="field" id="modeBox">提取方式<select name="mode"><option value="auto">自动 · 优先读取原字幕</option><option value="speech">只识别语音</option><option value="ocr">只识别画面中的日文</option><option value="combined">语音＋日文画面校对</option><option value="track">只使用字幕文件或字幕轨</option></select></label>
+    <label class="field"><span id="subLabel">附带字幕（可选）</span><input type="file" name="sub" accept=".srt,.vtt"></label>
+    <p class="fine" id="importNote" role="status">正在检查处理方式…</p>
+    <button type="button" class="inboxLink" id="importInbox"><i data-icon="inbox"></i>用收件箱自动导入<i data-icon="right"></i></button>
+    <footer><button type="button" data-close>取消</button><button type="submit" class="primary">开始导入</button></footer>
+  </form>
+</dialog>
+<dialog id="libraryDlg" aria-labelledby="libraryHeading">
+  <div class="head">
+    <h2 id="libraryHeading">课程库</h2>
+    <div class="fill"></div>
+    <button id="libraryImport" class="outline"><i data-icon="plus"></i>导入</button>
+  </div>
+  <div class="libraryTools">
+    <div class="tabs" id="libraryTabs" role="group" aria-label="课程分类">
+      <button data-view="lessons" aria-pressed="true" class="selected">全部课程<span></span></button>
+      <button data-view="inbox" aria-pressed="false">收件箱<span></span></button>
+      <button data-view="trash" aria-pressed="false">回收站<span></span></button>
+    </div>
+    <label class="search"><i data-icon="search"></i><input id="shelfSearch" type="search" maxlength="240" placeholder="搜索课程" autocomplete="off" aria-label="搜索课程或文件"></label>
+  </div>
+  <div id="libraryBody">
+    <div id="inboxInfo" hidden>
+      <div class="sectionRow">
+        <b id="watchStatus"></b>
+        <div class="fill"></div>
+        <button id="scanInbox"><i data-icon="refresh"></i>重新检查</button>
+      </div>
+      <dl id="folderPaths"></dl>
+      <p id="watchHelp"></p>
+    </div>
+    <p id="trashInfo" class="fine" hidden>回收站保留原始文件、字幕和收藏。只有永久删除才会释放空间。</p>
+    <div id="shelf"></div>
+  </div>
+  <div class="shelfFoot">
+    <span id="shelfStatus" role="status"></span>
+    <nav id="shelfPages" aria-label="课程翻页" hidden>
+      <button id="shelfPrev" aria-label="上一页"><i data-icon="right"></i></button>
+      <span id="shelfPage"></span>
+      <button id="shelfNext" aria-label="下一页"><i data-icon="right"></i></button>
+    </nav>
+    <button class="inboxLink" id="shelfInbox"><i data-icon="inbox"></i>查看收件箱<i data-icon="right"></i></button>
+  </div>
+</dialog>
+<dialog id="manageDlg" aria-labelledby="manageTitle" aria-describedby="manageDescription">
+  <div class="head"><h2 id="manageTitle"></h2></div>
+  <form id="manageForm">
+    <label id="renameField" class="field">课程名称<input id="renameTitle" autocomplete="off" maxlength="200" required></label>
+    <p id="manageDescription"></p>
+    <div id="manageError" role="alert" hidden></div>
+    <footer><button type="button" data-close id="cancelChange">取消</button><button type="submit" id="confirmChange" class="primary"></button></footer>
+  </form>
+</dialog>
+<dialog id="optionsDlg" aria-labelledby="optionsHeading">
+  <div class="head"><h2 id="optionsHeading">字幕工具</h2></div>
+  <div class="stack">
+    <button id="proofread" class="outline"><i data-icon="insight"></i>AI 校对当前字幕</button>
+    <button id="transcribe" class="outline"><i data-icon="headset"></i>只识别语音</button>
+    <button id="crop" class="outline"><i data-icon="frame"></i>框选画面字幕，重新识别</button>
+    <button id="combineRecognition" class="outline"><i data-icon="layers"></i>语音＋日文画面校对</button>
+    <label class="button outline"><i data-icon="upload"></i>载入 SRT / VTT 字幕<input class="srOnly" id="sidecar" type="file" accept=".srt,.vtt"></label>
+    <a class="button outline" id="textExport" download><i data-icon="download"></i>导出纯文本 TXT</a>
+    <a class="button outline" id="srtExport" download><i data-icon="download"></i>导出时间轴 SRT</a>
+  </div>
+  <p class="fine">识别或 AI 校对结果另存为新版本。可在原稿右上角切回旧版，原有收藏和校对都会保留。</p>
+</dialog>
+<dialog id="proofreadDlg" aria-labelledby="proofreadHeading">
+  <div class="head"><h2 id="proofreadHeading">AI 校对当前字幕</h2></div>
+  <div id="proofreadEmpty" hidden>
+    <p>尚未配置可用的本地或云端模型。前往“设置 → 模型与密钥”添加后即可使用 AI 校对。</p>
+  </div>
+  <div id="proofreadBody">
+    <label class="field">校对模型<select id="proofreadModel"></select></label>
+    <p id="proofreadNote" class="fine"></p>
+    <label class="check"><input type="checkbox" id="proofreadUnchecked" checked> 跳过已人工核对的行</label>
+    <p id="proofreadStatus" class="fine" role="status" hidden></p>
+  </div>
+  <footer>
+    <button type="button" data-close id="proofreadCancel">取消</button>
+    <button type="button" id="proofreadStop" hidden>停止</button>
+    <button type="button" id="proofreadSetup" class="primary" hidden>前往配置模型</button>
+    <button type="button" id="proofreadRun" class="primary">开始校对</button>
+  </footer>
+</dialog>
+<dialog id="cropDlg" class="wide" aria-labelledby="cropHeading">
+  <div class="head"><h2 id="cropHeading">框选字幕区域</h2></div>
+  <p>在画面上拖出一个矩形，包住所有字幕行。选择前可先暂停在字幕最多的一帧。</p>
+  <canvas id="box"></canvas>
+  <label class="check"><input type="checkbox" id="bright" checked> 深色底上的白色字幕</label>
+  <footer><button data-close>取消</button><button class="primary" id="rescan">重新识别</button></footer>
+</dialog>
+<dialog id="editDlg" class="wide" aria-labelledby="editHeading">
+  <div class="head"><h2 id="editHeading">原画校对</h2><span class="count" id="editId"></span></div>
+  <div id="stillWrap"><canvas id="still"></canvas><button id="fullStill" title="完整画面" aria-label="切换完整画面" aria-pressed="false"><i data-icon="expand"></i></button></div>
+  <div id="scrubRow" class="sectionRow"><span class="fine">拖动查看原画</span><input id="scrub" type="range" step=".04" aria-label="选择原画时间"><span class="numeric" id="scrubTime"></span></div>
+  <label class="field">日文原文<textarea id="wording" rows="2" lang="ja" spellcheck="false"></textarea></label>
+  <div class="columns">
+    <label class="field">起点（秒）<input type="number" step=".01" min="0" id="start"></label>
+    <label class="field">终点（秒）<input type="number" step=".01" min="0" id="end"></label>
+    <button id="audition" class="outline"><i data-icon="play"></i>试听</button>
+  </div>
+  <label class="check"><input type="checkbox" id="checked"> 已校对</label>
+  <footer><button data-close>取消</button><button id="save" class="primary">保存修改</button></footer>
+</dialog>
+<dialog id="ankiDlg" aria-labelledby="ankiHeading">
+  <div class="head"><h2 id="ankiHeading">加入 Anki</h2></div>
+  <blockquote id="sample" lang="ja"></blockquote>
+  <audio id="preview" controls preload="metadata"></audio>
+  <div class="tabs" id="ankiTabs" role="group" aria-label="制卡方式"><button data-mode="attach" class="selected" aria-pressed="true">附到 Yomitan 笔记</button><button data-mode="create" aria-pressed="false">新建句子卡</button></div>
+  <div id="attachBox"><p class="fine">若自动附加未成功，先在 Yomitan 加词，再选择最近两天内的笔记（显示最新 20 条）。整句录音默认放入 Lapis 的 SentenceAudio 字段。</p>
+    <div class="sectionRow"><label class="field fill">目标笔记<select id="notes"></select></label><button title="刷新笔记" aria-label="刷新笔记" id="refresh"><i data-icon="refresh"></i></button></div>
+    <p id="context" lang="ja"></p>
+    <label class="field">音频字段<select id="fields"></select></label>
+    <label class="check" id="confirmAppend" hidden><input type="checkbox" id="append"> 保留已有内容，在后面追加录音</label>
+  </div>
+  <div id="createBox" hidden><label class="field">目标牌组<select id="decks"></select></label>
+    <label class="field">背面释义（可选）<textarea rows="2" id="meaning"></textarea></label>
+    <p class="fine">使用 Basic 模板。正面显示原句，背面播放原声并显示释义。</p>
+  </div>
+  <p id="ankiState"></p>
+  <footer><button data-close>取消</button><button class="primary" id="writeAnki">添加音频</button></footer>
+</dialog>
+<button id="phraseAction" hidden><i data-icon="insight"></i>讲解选段<kbd>A</kbd></button>
+<dialog id="tutorDlg" aria-labelledby="tutorTitle">
+  <div class="head">
+    <i class="tutorMark" data-icon="insight"></i><h2 id="tutorTitle">语境讲解</h2>
+    <div class="fill"></div>
+    <button id="showThreads" title="最近的对话" aria-label="最近的对话"><i data-icon="history"></i></button>
+    <button id="configureTutor" title="讲解与模型设置" aria-label="讲解与模型设置"><i data-icon="sliders"></i></button>
+  </div>
+  <div id="tutorScroll">
+    <div id="tutorSource">
+      <div class="sectionRow">
+        <span id="sourceTime" class="numeric"></span><span class="sourceTag" id="sourceTag">选段</span>
+        <div class="fill"></div>
+        <button id="moreContext" aria-expanded="false">查看上下文</button>
+        <button id="tutorAudio" title="重听本句" aria-label="重听本句"><i data-icon="sound"></i></button>
+      </div>
+      <div id="quotePrev" lang="ja" hidden></div>
+      <div id="sourceSentence" lang="ja"></div>
+      <div id="quoteNext" lang="ja" hidden></div>
+      <div id="sourceForms" lang="ja" hidden></div>
+    </div>
+    <div class="threadBar">
+      <select id="tutorModel" aria-label="本次讲解模型" title="切换模型"></select>
+      <select id="tutorLang" aria-label="本次讲解语言" title="切换讲解语言"></select>
+      <div class="fill"></div>
+      <button id="askSecond" hidden>再讲一次</button>
+      <button id="newAnswer" title="重新讲解" aria-label="重新讲解"><i data-icon="refresh"></i></button>
+    </div>
+    <div id="tutorMessages" aria-label="讲解和追问"></div>
+    <div id="tutorProgress" role="status" hidden><span></span><b>正在看原句…</b></div>
+    <div id="tutorHint" hidden><p></p><button class="outline" id="tutorFix"></button></div>
+    <div id="followPrompts" hidden>
+      <button>换个说法呢？</button><button>再举两个例句</button><button>拆开讲讲语法</button>
+    </div>
+  </div>
+  <div id="askBottom">
+    <form id="askTutor">
+      <textarea id="tutorQuestion" rows="1" maxlength="800" placeholder="继续问这句话…" aria-label="输入追问"></textarea>
+      <button type="submit" class="dark" id="askSend" title="发送追问（Enter）" aria-label="发送追问"><i data-icon="send"></i></button>
+      <button type="button" class="dark" id="askStop" title="停止回复" aria-label="停止回复" hidden><i data-icon="stop"></i></button>
+    </form>
+    <div class="askNote"><span id="historyHint">保留原句和近期对话</span><span>AI 可能出错，请核对原文</span></div>
+  </div>
+</dialog>
+<dialog id="threadsDlg" aria-labelledby="threadsTitle">
+  <div class="head"><h2 id="threadsTitle">最近的对话</h2></div>
+  <p class="fine">这里只显示当前字幕版本的对话。此浏览器保留最近 20 段，随时可删除。</p>
+  <div id="threadList"></div>
+  <footer><button data-close>返回讲解</button></footer>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

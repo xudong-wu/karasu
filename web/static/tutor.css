@@ -1,0 +1,94 @@
+/* The selection action stays outside .jp so dictionary scans see plain Japanese. */
+#explain{background:#fceee7;color:#ad3c22;padding:7px 11px;margin-right:3px}
+#explain b{font-weight:600}
+#readingCard{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;min-width:0}
+#readingLine{margin:20px 0;background:transparent;line-height:var(--lineHeight);font-size:calc(var(--font) + 6px);padding:0;max-height:42vh;overflow:auto;white-space:pre-line;overflow-wrap:anywhere}
+#empty button{margin:4px}
+#readingCard .sectionRow button{min-width:36px}
+@media(max-width:950px){#readingCard{display:none}}
+#explain:hover{background:#ffdfcf}
+#phraseAction{position:fixed;z-index:14;color:#fff;background:#292b27;padding:9px 12px;border-radius:11px;box-shadow:0 6px 20px #2411042e;font-size:13px}
+#phraseAction i{color:#ffbe9f}
+#phraseAction kbd{color:#e7e5df;background:#ffffff18;border-color:#ffffff1f}
+#phraseAction:hover{background:#3b3f39}
+#tutorDlg{width:min(666px,95vw);height:min(780px,91dvh);max-height:95dvh;padding:0;overflow:hidden}
+#tutorDlg[open]{display:flex;flex-direction:column}
+#tutorDlg>.head{padding:15px 20px 12px 24px;margin:0;gap:5px;border-bottom:1px solid #f4f2ed}
+#tutorDlg>.head h2{font-size:18px;margin-left:5px}
+.tutorMark{color:var(--red)}
+.tutorMark svg{width:21px;height:21px}
+#tutorDlg>.head button{min-width:32px;min-height:32px;padding:7px;color:#72766e}
+#tutorDlg>.head button:hover{color:var(--ink)}
+#tutorScroll{flex:1;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain;padding:18px 26px 16px;min-height:0}
+#tutorSource{background:#f8f6f1;padding:12px 18px 16px;border-radius:13px;overflow-wrap:anywhere}
+#tutorSource .sectionRow{gap:9px;margin-bottom:6px}
+#tutorSource .numeric{font-size:12px;color:#767970}
+.sourceTag{font-size:12px;color:#91644a}
+#tutorSource button,.threadBar button{min-height:26px;min-width:25px;padding:4px 5px;font-size:12px;color:#646860}
+#tutorSource button:hover,.threadBar button:hover{background:#00000009}
+#tutorSource button svg,.threadBar button svg{width:16px;height:16px}
+#sourceSentence{line-height:1.87;font-weight:500;font-size:18px;color:#3b3d39;white-space:pre-line}
+#sourceSentence mark{color:#802c1a;background:#ffdec9;box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:3px;padding:1px 0}
+#quotePrev,#quoteNext{font-size:14px;line-height:1.7;color:#74776f}
+#quotePrev{margin-bottom:9px}#quoteNext{margin-top:9px}
+#sourceForms{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;font-size:12px;color:#5a6056}
+#sourceForms span{background:#ffffffbd;padding:4px 8px;border:1px solid #e9e6dd;border-radius:7px}
+.threadBar{display:flex;gap:10px;align-items:center;margin:12px 0 15px}
+.threadBar select{border:none;outline-offset:2px;font-size:12px;color:#60675f;max-width:56%;cursor:pointer;padding:4px 1px;background:#fff}
+#tutorLang{max-width:29%}
+#askSecond{color:#9a3922;background:var(--soft);padding:4px 8px;border-radius:8px;max-width:42%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:1}
+.threadBar:has(#askSecond:not([hidden])) select{max-width:36%}
+.threadBar:has(#askSecond:not([hidden])) #tutorLang{max-width:23%}
+#tutorMessages{display:flex;flex-direction:column;gap:21px;overflow-wrap:anywhere}
+.askUser{font-size:15px;line-height:1.65;background:var(--soft);color:#562f22;align-self:flex-end;max-width:87%;padding:10px 15px;border-radius:15px 15px 4px 15px;white-space:pre-wrap}
+.askAnswer{font-size:15px;line-height:1.88;letter-spacing:.01em;white-space:pre-wrap;overflow-wrap:anywhere;color:#33352f}
+.askAnswer strong{color:var(--ink);font-weight:650}
+.askAnswer .ansTitle{display:inline-block;color:#9c3f26;letter-spacing:.025em;margin:2px 0}
+.answerActions{display:flex;gap:6px;padding-top:7px;align-items:center;flex-wrap:wrap}
+.usage{margin-left:auto;color:#777b73;font-size:11px;font-variant-numeric:tabular-nums}
+.answerActions button{font-size:12px;color:#777b73;min-height:23px;padding:4px 5px;gap:5px}
+.answerActions button svg{width:13px;height:13px}
+.askAnswer.typing:after{content:"";width:7px;height:15px;background:#ce4a30;display:inline-block;animation:tutorPulse .8s alternate infinite;vertical-align:-1px;margin-left:3px;border-radius:1px}
+@keyframes tutorPulse{from{opacity:.23}to{opacity:1}}
+#tutorProgress{padding:5px 0;display:flex;align-items:center;gap:9px;color:#78796f;font-size:14px}
+#tutorProgress b{font-weight:400}
+#tutorProgress span{width:8px;height:8px;border-radius:50%;background:var(--red);animation:tutorPulse .7s alternate infinite}
+#followPrompts{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}
+#followPrompts button{border:1px solid var(--line);color:#5f645c;border-radius:16px;font-size:12px;padding:7px 12px;min-height:31px}
+#followPrompts button:hover{background:var(--soft);color:var(--red);border-color:transparent}
+#tutorHint{border-top:1px solid var(--line);padding:15px 0 0;margin:16px 0 4px;display:flex;align-items:center;gap:14px}
+#tutorHint p{font-size:14px;margin:0;flex:1;line-height:1.65;overflow-wrap:anywhere}
+#tutorHint button{font-size:13px;padding:9px 12px}
+#askBottom{padding:12px 24px 13px;border-top:1px solid var(--line);background:#fff}
+#askTutor{display:flex;align-items:flex-end;padding:7px;gap:10px;border:1px solid #daddd6;border-radius:15px}
+#askTutor:focus-within{border-color:#b87055;box-shadow:0 0 0 3px #c340190c}
+#tutorQuestion{color:var(--ink);margin:0;resize:none;line-height:1.6;border:0;background:none;outline:none;padding:6px 7px;min-height:34px;max-height:105px;flex:1;font-size:15px;min-width:0}
+#askTutor button{width:35px;height:35px;min-height:0;border-radius:10px;padding:7px}
+#askStop svg{fill:currentColor}
+.askNote{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;margin:9px 3px 0}
+#threadList{display:grid;gap:4px}
+.threadEntry{border-top:1px solid var(--line);display:flex;align-items:center;gap:5px;padding:4px 0}
+.threadEntry>button:first-child{display:block;white-space:normal;text-align:left;padding:10px 6px;flex:1;min-width:0}
+.threadEntry b,.threadEntry small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.threadEntry b{font-size:15px;font-weight:500;line-height:1.65}
+.threadEntry small{font-size:12px;color:#777b73;line-height:1.7}
+@media(max-width:1340px){#yomiTip{display:none}}
+@media(max-width:1050px){.paperFoot>span i{display:none}}
+@media(max-width:550px){
+ .paperFoot>span{display:none}
+ .navTools{gap:1px}
+ #tutorDlg{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}
+ #tutorDlg>.head{padding:12px 12px 10px 16px}
+ #tutorScroll{padding:12px 15px}
+ #tutorSource{padding:10px 13px 12px}#sourceSentence{font-size:16px}
+ #askBottom{padding:10px 14px 14px}
+ #followPrompts{gap:5px}#followPrompts button{font-size:12px;padding:6px 9px}
+ #tutorModel{max-width:51%}
+ .threadBar{gap:5px}
+ .threadBar:has(#askSecond:not([hidden])) #tutorModel{max-width:34%}
+ #askSecond{font-size:11px;padding:4px 5px;max-width:33%}
+ .askNote{font-size:10px}
+ #askTutor textarea{font-size:16px}
+}
+@media(max-width:375px){.paperFoot{gap:1px}.paperFoot button{gap:4px;padding:5px}#explain{padding:6px 7px}#tutorSource .sectionRow{gap:5px}}
+@media(prefers-reduced-motion:reduce){#tutorProgress span,.askAnswer.typing:after{animation:none}}
