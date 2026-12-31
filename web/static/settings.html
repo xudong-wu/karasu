@@ -156,6 +156,18 @@
       <div class="group" id="profiles"></div>
       <div id="connectionStatus" role="status" hidden></div>
       <a href="#tutor" class="textAction inlineLink">设置默认模型和对照模型<i data-icon="right"></i></a>
+      <h2>YouTube 下载凭证</h2>
+      <div class="group">
+        <div class="setting">
+          <span>YouTube Cookies<small id="ytCookieInfo">正在读取状态…</small></span>
+          <div class="cookieActions">
+            <label class="button outline" id="ytCookieUploadBtn"><i data-icon="upload"></i>上传 cookies.txt<input class="srOnly" id="ytCookieFile" type="file" accept=".txt,text/plain"></label>
+            <button type="button" class="outline danger" id="ytCookieClear" hidden>清除</button>
+          </div>
+        </div>
+      </div>
+      <div id="ytCookieStatus" role="status" hidden></div>
+      <p class="footnote">若下载 YouTube 时提示需要登录或人机验证，可在浏览器隐身窗口登录 YouTube，用扩展（如 Get cookies.txt LOCALLY）导出 Netscape 格式的 cookies.txt 后上传，随后关闭隐身窗口避免 Cookie 被轮换。服务端会自动剔除非 YouTube/Google 域名条目，仅以私有权限保存，不会返回浏览器。</p>
       <div class="hint">
         <i data-icon="shield"></i>
         <div><strong>密钥仅保存在 Karasu 服务端</strong>
@@ -192,7 +204,7 @@
       <div class="group">
         <div class="setting"><span>此浏览器的对话记录<small id="historyInfo"></small></span>
           <button class="outline danger" id="clearHistory">清空对话</button></div>
-        <div class="setting"><span>课程与字幕<small>视频、音频、字幕和收藏保存在课程存储目录。收件箱的原件入库后会移出收件箱。在「课程库」中可下载原件、改名或恢复已删除的课程。</small></span></div>
+        <div class="setting"><span>课程与字幕<small>视频、音频、字幕、收藏以及可选的 YouTube Cookies 保存在私有数据目录。收件箱的原件入库后会移出收件箱。在「课程库」中可下载原件、改名或恢复已删除的课程。</small></span></div>
         <div class="setting"><span>视频处理<small id="videoPolicy">正在读取配置…</small></span></div>
         <div class="setting"><span>AI 讲解与字幕校对<small>讲解模型只收到选段、原句、词形提示、可选的上下句和必要的问答；手动触发「AI 校对当前字幕」时，所选模型会收到分段字幕文本、相邻上下文及已有的画面 OCR 参考文字。两者均不会发送视频、音频或 Anki 数据，且与语音/画面识别分别配置。</small></span></div>
         <div class="setting"><span>Anki<small>自动附加只处理插件报告且有匹配选段的新笔记。「手动制卡」会在你打开时读取可用的近期笔记。</small></span></div>

@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"karasu/internal/ai"
+	"karasu/internal/config"
 	"karasu/internal/diagnostics"
 	"karasu/internal/library"
 	"karasu/internal/private"
@@ -330,5 +331,62 @@ func TestProofreadEndpoint(t *testing.T) {
 	h.ServeHTTP(res304, req304)
 	if res304.Code != 304 {
 		t.Fatalf("expected 304 Not Modified, got %d", res304.Code)
+	}
+}
+
+func TestYouTubeCookiesEndpoint(t *testing.T) {
+	dir := t.TempDir()
+	cookies, err := config.NewYouTubeCookies(dir, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := New(8767, Dependencies{YouTubeCookies: cookies, Logs: diagnostics.New(nil)})
+
+	page := httptest.NewRecorder()
+	h.ServeHTTP(page, httptest.NewRequest("GET", "http://127.0.0.1:8767/settings", nil))
+	cookie := page.Result().Cookies()[0]
+
+	call := func(method, path string, body object, want int) *httptest.ResponseRecorder {
+		t.Helper()
+		var r io.Reader
+		if body != nil {
+			b, _ := json.Marshal(body)
+			r = bytes.NewReader(b)
+		}
+		req := httptest.NewRequest(method, "http://127.0.0.1:8767"+path, r)
+		if method != "GET" {
+			req.Header.Set("X-Karasu", "1")
+		}
+		if body != nil {
+			req.Header.Set("Content-Type", "application/json")
+		}
+		req.AddCookie(cookie)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, req)
+		if w.Code != want {
+			t.Fatalf("%s %s: got %d, want %d (%s)", method, path, w.Code, want, w.Body.String())
+		}
+		return w
+	}
+
+	w := call("GET", "/api/youtube/cookies", nil, 200)
+	if !strings.Contains(w.Body.String(), `"configured":false`) {
+		t.Fatalf("unexpected initial cookie status: %s", w.Body.String())
+	}
+	call("POST", "/api/youtube/cookies", object{"text": "not valid cookies"}, 400)
+
+	secret := "yt-cookie-secret-" + private.Token(12)
+	payload := "# Netscape HTTP Cookie File\n.bank.example\tTRUE\t/\tTRUE\t2147483647\tsess\tbank-secret\n.youtube.com\tTRUE\t/\tTRUE\t2147483647\tLOGIN_INFO\t" + secret + "\n"
+	w = call("POST", "/api/youtube/cookies", object{"text": payload}, 200)
+	if !strings.Contains(w.Body.String(), `"configured":true`) || !strings.Contains(w.Body.String(), `"count":1`) {
+		t.Fatalf("unexpected saved cookie status: %s", w.Body.String())
+	}
+	if strings.Contains(w.Body.String(), secret) || strings.Contains(w.Body.String(), "bank-secret") {
+		t.Fatal("cookie secret leaked in response")
+	}
+
+	w = call("DELETE", "/api/youtube/cookies", nil, 200)
+	if !strings.Contains(w.Body.String(), `"configured":false`) {
+		t.Fatalf("unexpected cleared cookie status: %s", w.Body.String())
 	}
 }

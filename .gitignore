@@ -20,6 +20,7 @@
 /providers.json
 /tutor.json
 /workers.json
+youtube-cookies.txt
 *.key
 *.pem
 *.sqlite*

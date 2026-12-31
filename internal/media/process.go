@@ -28,10 +28,11 @@ const unavailable = private.Problem("无法连接已配置的处理机或缺少�
 const processing = private.Problem("未能处理此视频。请检查格式和 OCR 依赖后重试。")
 
 type Processor struct {
-	Inference    *inference.Router
-	Workers      []config.Worker
-	Logs         *diagnostics.Log
-	YouTubeProxy string
+	Inference      *inference.Router
+	Workers        []config.Worker
+	Logs           *diagnostics.Log
+	YouTubeProxy   string
+	YouTubeCookies *config.YouTubeCookies
 }
 
 func (p Processor) Process(ctx context.Context, j library.Job, out string, report func(string)) (library.Result, error) {

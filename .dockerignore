@@ -61,6 +61,7 @@
 **/tutor.json
 **/workers.json
 **/runtime.json
+**/youtube-cookies.txt
 **/*.sqlite*
 **/__pycache__
 **/recognition.json

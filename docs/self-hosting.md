@@ -88,6 +88,10 @@ docker compose -f compose.desktop.yaml up -d --no-build --pull never --wait
 
 The desktop setup shares the host network and binds the web application to loopback. Keep distinct data directories if you run a second instance. The YouTube setting has no effect on direct video URL checks, model requests, Anki or local OCR. A configured proxy receives YouTube traffic. There is no automatic direct fallback when that proxy fails.
 
+### Optional YouTube cookies
+
+If YouTube rejects downloads with a login or bot challenge (`youtube.challenge`), export a Netscape `cookies.txt` from a private/incognito browser window signed into YouTube (then close that incognito window so the browser does not rotate the session), and upload it under **设置 → 模型与密钥 → YouTube 下载凭证**. Karasu strips all non-YouTube/Google domains before storing `youtube-cookies.txt` (`0600`) inside your private data volume, never returns the file to the browser, and hands each `yt-dlp` job an isolated temporary copy. Operators can also mount a read-only cookie file and point `KARASU_YOUTUBE_COOKIES_FILE` to its container path.
+
 ## Watched folders
 
 Use a private, dedicated drop folder. Karasu scans its top level on startup and approximately every two seconds while running. No browser tab or separate file service is required. Keep the directory names stable while the service runs. A second Karasu instance cannot use the same inbox or processed directory on Linux.

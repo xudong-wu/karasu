@@ -334,5 +334,84 @@ form.onsubmit=e=>{
   if(activate&&editing?.id===settings.second)data.second=false;
   change(data);
 };
+
+// Optional YouTube Netscape cookies stored privately in the data volume.
+const ytCookieEndpoint='/api/youtube/cookies';
+let ytCookieBusy=false;
+function formatCookieTime(unixSec){
+  if(!unixSec)return '';
+  const d=new Date(unixSec*1000);
+  const pad=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+}
+function drawYouTubeCookies(state){
+  const info=$('ytCookieInfo'), file=$('ytCookieFile'), upload=$('ytCookieUploadBtn'), clear=$('ytCookieClear');
+  if(!info)return;
+  if(state?.configured&&state.source==='env'){
+    info.textContent='已由服务端环境变量挂载（'+state.count+' 条，只读）';
+    upload.hidden=true;clear.hidden=true;file.disabled=true;
+    return;
+  }
+  upload.hidden=false;
+  file.disabled=ytCookieBusy;
+  if(state?.configured){
+    const when=formatCookieTime(state.updatedAt);
+    info.textContent='已保存 '+state.count+' 条 YouTube Cookie'+(when?' · 更新于 '+when:'');
+    clear.hidden=false;clear.disabled=ytCookieBusy;
+  }else{
+    info.textContent='未配置。下载公开视频通常无需登录。';
+    clear.hidden=true;
+  }
+}
+async function refreshYouTubeCookies(){
+  if(!$('ytCookieInfo'))return;
+  try{
+    drawYouTubeCookies(await api(ytCookieEndpoint));
+  }catch(e){
+    $('ytCookieInfo').textContent='无法读取状态';
+    status($('ytCookieStatus'),e.message);
+  }
+}
+if($('ytCookieFile')){
+  $('ytCookieFile').onchange=async()=>{
+    const f=$('ytCookieFile').files[0];
+    $('ytCookieFile').value='';
+    if(!f||ytCookieBusy)return;
+    if(f.size>512*1024){status($('ytCookieStatus'),'Cookies 文件过大（上限 512 KB）。');return}
+    ytCookieBusy=true;
+    $('ytCookieFile').disabled=true;$('ytCookieClear').disabled=true;
+    status($('ytCookieStatus'),'正在验证并保存 YouTube Cookies…','busy');
+    try{
+      const body=new FormData();
+      body.set('cookies',f);
+      const state=await api(ytCookieEndpoint,'POST',body);
+      ytCookieBusy=false;
+      drawYouTubeCookies(state);
+      status($('ytCookieStatus'),'已保存 '+state.count+' 条 YouTube Cookie（其余域名已自动剔除）。','ok');
+      notify('YouTube Cookies 已保存');
+    }catch(e){
+      ytCookieBusy=false;
+      status($('ytCookieStatus'),e.message);
+      refreshYouTubeCookies();
+    }
+  };
+  $('ytCookieClear').onclick=async()=>{
+    if(ytCookieBusy||!confirm('清除已保存的 YouTube Cookies？'))return;
+    ytCookieBusy=true;
+    $('ytCookieFile').disabled=true;$('ytCookieClear').disabled=true;
+    try{
+      const state=await api(ytCookieEndpoint,'DELETE',{});
+      ytCookieBusy=false;
+      drawYouTubeCookies(state);
+      status($('ytCookieStatus'),'已清除 YouTube Cookies。','ok');
+      notify('已清除 YouTube Cookies');
+    }catch(e){
+      ytCookieBusy=false;
+      status($('ytCookieStatus'),e.message);
+      refreshYouTubeCookies();
+    }
+  };
+}
 refresh();
+refreshYouTubeCookies();
 })();

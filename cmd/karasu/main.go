@@ -60,6 +60,7 @@ func probeHealth(addr string) error {
 
 func scrubSecretEnv() {
 	os.Unsetenv("KARASU_PASSWORD_FILE")
+	os.Unsetenv("KARASU_YOUTUBE_COOKIES_FILE")
 	for _, task := range []string{"SPEECH", "OCR"} {
 		for _, name := range []string{"API_KEY", "API_KEY_FILE", "URL", "MODEL"} {
 			os.Unsetenv("KARASU_" + task + "_" + name)
@@ -151,6 +152,10 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	ytCookies, err := config.NewYouTubeCookies(*data, os.Getenv("KARASU_YOUTUBE_COOKIES_FILE"))
+	if err != nil {
+		return err
+	}
 	logs := diagnostics.New(os.Stderr)
 	dirs, err := config.MediaDirs(*data)
 	if err != nil {
@@ -166,7 +171,7 @@ func run() error {
 	}
 	var processor library.Processor
 	if len(runtime.Video) > 0 {
-		processor = media.Processor{Workers: runtime.Video, Logs: logs, YouTubeProxy: proxy, Inference: router}
+		processor = media.Processor{Workers: runtime.Video, Logs: logs, YouTubeProxy: proxy, YouTubeCookies: ytCookies, Inference: router}
 	}
 	processing, err := config.NewProcessing(*data, limits)
 	if err != nil {
@@ -208,10 +213,11 @@ func run() error {
 		Folders:      dirs,
 		Profiles:     profiles,
 		Models:       transport.NewClient(runtime.SSH, access.Remote()),
-		Logs:         logs,
-		Version:      version,
-		YouTubeProxy: proxy != "",
-		Integrated:   integrated,
+		Logs:           logs,
+		Version:        version,
+		YouTubeProxy:   proxy != "",
+		YouTubeCookies: ytCookies,
+		Integrated:     integrated,
 		Container:    container,
 		Analyzer:     analyzer,
 		Anki:         client,

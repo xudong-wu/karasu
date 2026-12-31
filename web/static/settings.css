@@ -236,6 +236,10 @@ kbd{min-width:26px;line-height:18px}
 .saveDetection button{flex:none}
 #recognitionResult{font-size:13px;line-height:1.65;color:#467152}
 #recognitionResult.error,#recognitionProblem{color:var(--red)}
+.cookieActions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:none}
+#ytCookieStatus{margin:12px 0 0;font-size:13px;line-height:1.65;color:var(--red)}
+#ytCookieStatus.ok{color:#467152}
+#ytCookieStatus.busy{color:var(--sub)}
 @media(max-width:700px){
   #sections i{display:none}
   #sections{padding:0 6px;gap:2px}

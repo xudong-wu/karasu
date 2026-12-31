@@ -34,9 +34,10 @@ import (
 type Dependencies struct {
 	Processing   *config.Processing
 	Logs         *diagnostics.Log
-	Version      string
-	YouTubeProxy bool
-	Integrated   bool
+	Version        string
+	YouTubeProxy   bool
+	YouTubeCookies *config.YouTubeCookies
+	Integrated     bool
 	Container    bool
 	Access       Access
 	Library      *library.Store
@@ -133,6 +134,7 @@ func New(port int, deps Dependencies) http.Handler {
 		"POST /api/{id}/track": h.track, "PATCH /api/{id}/row/{index}": h.edit,
 		"GET /api/{id}/clip": h.clip, "GET /api/{id}/export/{format}": h.export,
 		"GET /api/tutor/settings": h.settings, "POST /api/tutor/settings": h.configure,
+		"GET /api/youtube/cookies": h.youtubeCookiesStatus, "POST /api/youtube/cookies": h.saveYouTubeCookies, "DELETE /api/youtube/cookies": h.deleteYouTubeCookies,
 		"POST /api/{id}/context": h.preview, "POST /api/{id}/explain": h.explain, "POST /api/{id}/proofread": h.proofread, "POST /api/tutor/test": h.test,
 		"GET /api/bridge/status": h.status,
 	} {
@@ -305,6 +307,8 @@ func (h *handler) protect(next http.Handler) http.Handler {
 				limit = 9 << 20
 			} else if strings.HasSuffix(r.URL.Path, "/explain") {
 				limit = 512 << 10
+			} else if r.URL.Path == "/api/youtube/cookies" {
+				limit = 1 << 20
 			}
 			if r.ContentLength > limit {
 				respond(w, 413, object{"error": "请求过大。"})

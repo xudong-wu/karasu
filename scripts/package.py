@@ -19,7 +19,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "scripts/release-files.txt"
 EXCLUDED = {".git", ".env", "node_modules", "__pycache__", ".venv", "dist",
-            "tutor.json", "runtime.json", "workers.json", "local"}
+            "tutor.json", "runtime.json", "workers.json", "youtube-cookies.txt", "local"}
 EXCLUDED_ROOTS = {"context", "data", "inbox", "processed", "library", "models"}
 SUFFIXES = {".md", ".svg", ".css", ".js", ".cjs", ".html", ".json", ".go", ".mod",
             ".sum", ".py", ".yaml", ".txt", ".srt"}

@@ -1,11 +1,14 @@
 package httpapi
 
 import (
+	"io"
+	"mime"
 	"net/http"
 	"strconv"
 
 	"karasu/internal/config"
 	"karasu/internal/library"
+	"karasu/internal/private"
 )
 
 func (h *handler) page(_ http.ResponseWriter, r *http.Request) (any, error) {
@@ -60,4 +63,58 @@ func (h *handler) saveRecognition(_ http.ResponseWriter, r *http.Request) (any, 
 		return nil, bad
 	}
 	return h.Processing.Save(req.Current, req.Revision)
+}
+
+func (h *handler) youtubeCookiesStatus(_ http.ResponseWriter, _ *http.Request) (any, error) {
+	return h.YouTubeCookies.Status(), nil
+}
+
+func (h *handler) saveYouTubeCookies(_ http.ResponseWriter, r *http.Request) (any, error) {
+	if h.YouTubeCookies == nil {
+		return nil, library.Missing
+	}
+	typ, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	var raw []byte
+	switch typ {
+	case "application/json":
+		var req struct {
+			Text string `json:"text"`
+		}
+		if err := decode(r, &req); err != nil {
+			return nil, err
+		}
+		raw = []byte(req.Text)
+	case "multipart/form-data":
+		if err := r.ParseMultipartForm(config.MaxYouTubeCookieBytes + (32 << 10)); err != nil {
+			return nil, bad
+		}
+		defer func() {
+			if r.MultipartForm != nil {
+				_ = r.MultipartForm.RemoveAll()
+			}
+		}()
+		f, _, err := r.FormFile("cookies")
+		if err != nil {
+			return nil, private.Problem("请选择导出的 cookies.txt 文件。")
+		}
+		defer f.Close()
+		b, err := io.ReadAll(io.LimitReader(f, config.MaxYouTubeCookieBytes+1))
+		if err != nil {
+			return nil, bad
+		}
+		if len(b) > config.MaxYouTubeCookieBytes {
+			return nil, private.Problem("Cookies 文件过大（上限 512 KB）。")
+		}
+		raw = b
+	default:
+		return nil, bad
+	}
+	return h.YouTubeCookies.Save(raw)
+}
+
+func (h *handler) deleteYouTubeCookies(_ http.ResponseWriter, _ *http.Request) (any, error) {
+	if h.YouTubeCookies == nil {
+		return nil, library.Missing
+	}
+	return h.YouTubeCookies.Clear()
 }

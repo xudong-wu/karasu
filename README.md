@@ -31,7 +31,7 @@ Choose **只识别语音** for speech alone, **只识别画面中的日文** for
 
 Click **查看日志** next to a failed lesson or open [设置 → 调试日志](http://127.0.0.1:8767/settings#logs). Check the error code, duration, HTTP status or downloader exit code. Copying the filtered events omits URLs, filenames, lesson IDs, keys and study text.
 
-If YouTube needs an HTTP proxy, set `KARASU_YOUTUBE_PROXY` to a proxy reachable **from the container**. A proxy listening only on the Linux host's loopback works with [desktop Compose](docs/anki.md#linux-desktop-container). See [download configuration](docs/self-hosting.md#download-diagnostics). The default is a direct connection.
+If YouTube needs an HTTP proxy, set `KARASU_YOUTUBE_PROXY` to a proxy reachable **from the container**. A proxy listening only on the Linux host's loopback works with [desktop Compose](docs/anki.md#linux-desktop-container). If YouTube asks to sign in (`youtube.challenge`), upload a Netscape `cookies.txt` under **设置 → 模型与密钥 → YouTube 下载凭证** (or mount one via `KARASU_YOUTUBE_COOKIES_FILE`); Karasu strips all non-YouTube/Google domains before saving it privately in your data volume. See [download configuration](docs/self-hosting.md#download-diagnostics). The default is a direct connection.
 
 ## Drop files into the inbox
 

@@ -61,6 +61,8 @@ internal/caption/text.go
 internal/caption/text_test.go
 internal/config/config.go
 internal/config/config_test.go
+internal/config/cookies.go
+internal/config/cookies_test.go
 internal/config/folders.go
 internal/config/folders_test.go
 internal/config/processing.go

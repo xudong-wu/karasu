@@ -162,11 +162,18 @@ func (b *boundedBuffer) Write(p []byte) (int, error) {
 func (p Processor) youtube(ctx context.Context, j library.Job, canonical string, report func(string)) (string, error) {
 	dir := j.Dir
 	start := time.Now()
+	cookieFile, _ := p.YouTubeCookies.Materialize(dir)
+	if cookieFile != "" {
+		defer os.Remove(cookieFile)
+	}
 	run := func(timeout time.Duration, args ...string) ([]byte, string, error) {
 		ctx, cancel := context.WithTimeout(ctx, timeout)
 		defer cancel()
 		base := []string{"--ignore-config", "--no-plugin-dirs", "--no-playlist", "--no-progress", "--socket-timeout", "20", "--retries", "2",
 			"--extractor-retries", "1", "--max-filesize", strconv.FormatInt(j.Limits.Bytes(), 10), "--no-cache-dir"}
+		if cookieFile != "" {
+			base = append(base, "--cookies", cookieFile)
+		}
 		cmd := exec.CommandContext(ctx, "yt-dlp", append(append(base, args...), "--", canonical)...)
 		ownGroup(cmd)
 		cmd.Dir = dir
