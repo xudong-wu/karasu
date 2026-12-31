@@ -30,9 +30,12 @@ jobs:
         run: |
           python3 -I scripts/package.py --check
           python3 -I tests/compose.py
+          docker compose --env-file /dev/null -f compose.dockge.yaml config >/dev/null
           for f in web/static/*.js; do node --check "$f"; done
           ! grep -rn "innerHTML" web/static/
-          python3 -I -B tests/inference.py
+          python3 -m pip install --quiet --only-binary=:all: numpy av pillow
+          python3 -B tests/inference.py
+          python3 -B tests/recognition.py
 
       - name: Go vet and race tests
         run: |
