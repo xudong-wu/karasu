@@ -86,7 +86,7 @@ code{font:12px var(--mono);background:#f5f5f1;padding:2px 4px;border-radius:4px}
 .guide details{padding:19px var(--groupX)}
 .guide summary{cursor:pointer;font-weight:500}
 .guide p{margin:11px 0 0 15px;line-height:1.95}
-.guide a{color:var(--red);text-decoration:underline;text-underline-offset:3px}
+.guide a,.steps a{color:var(--red);text-decoration:underline;text-underline-offset:3px}
 .shortcuts{display:grid;grid-template-columns:1fr 1fr;padding:5px var(--groupX);column-gap:36px}
 .shortcuts span{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 0;color:#51564e}
 kbd{min-width:26px;line-height:18px}

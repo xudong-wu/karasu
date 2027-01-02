@@ -30,7 +30,8 @@ function closeEditor(){
 const logs=logPanel(notify);
 function route(){
   const scope=/^#logs\/([0-9a-f]{12})$/.exec(location.hash);
-  const name=scope?'logs':location.hash.substring(1);
+  const guideTopic=location.hash==='#guide/youtube'?'guideYoutube':'';
+  const name=scope?'logs':guideTopic?'guide':location.hash.substring(1);
   const section=panels.find(p=>p.dataset.panel===name)||panels[0];
   if(showing!==section){
     if(dialog.open)closeEditor();
@@ -47,6 +48,7 @@ function route(){
     showing=section;
     window.scrollTo({top:0,behavior:'instant'});
   }
+  if(guideTopic)$(guideTopic)?.scrollIntoView({behavior:'smooth',block:'start'});
   logs.show(section.dataset.panel==='logs',scope?.[1]||'');
 }
 window.addEventListener('hashchange',route);

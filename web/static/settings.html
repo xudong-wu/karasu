@@ -167,7 +167,8 @@
         </div>
       </div>
       <div id="ytCookieStatus" role="status" hidden></div>
-      <p class="footnote">若下载 YouTube 时提示需要登录或人机验证，可在浏览器隐身窗口登录 YouTube，用扩展（如 Get cookies.txt LOCALLY）导出 Netscape 格式的 cookies.txt 后上传，随后关闭隐身窗口避免 Cookie 被轮换。服务端会自动剔除非 YouTube/Google 域名条目，仅以私有权限保存，不会返回浏览器。</p>
+      <a href="#guide/youtube" class="textAction inlineLink">查看分步导出指南<i data-icon="right"></i></a>
+      <p class="footnote">服务端会自动剔除非 YouTube / Google 域名条目，仅以私有权限保存在数据卷中，不会返回浏览器。</p>
       <div class="hint">
         <i data-icon="shield"></i>
         <div><strong>密钥仅保存在 Karasu 服务端</strong>
@@ -258,6 +259,15 @@
         <details><summary>一句话被分成了好几行怎么办？</summary>
           <p>打开原稿上方的字幕版本菜单，选「生成整句精读」。合并后的版本可单独编辑，随时可以切换回原版。</p></details>
       </div>
+      <h2 id="guideYoutube">YouTube 登录与 Cookies 导出步骤</h2>
+      <ol class="steps group">
+        <li><strong>安装导出扩展并允许隐身运行</strong><p>在浏览器中安装支持 Netscape 格式的扩展（如 <em>Get cookies.txt LOCALLY</em>），并在浏览器扩展设置中开启「在无痕 / 隐身模式下启用」。</p></li>
+        <li><strong>在隐身窗口登录 YouTube</strong><p>新建一个无痕 / 隐身窗口，打开 <code>https://www.youtube.com</code> 并登录账号。如果经常下载，建议使用备用账号。</p></li>
+        <li><strong>导出当前站点的 cookies.txt</strong><p>停留在 <code>youtube.com</code> 页面，点击扩展图标，将当前站点导出为 Netscape 格式的 <code>cookies.txt</code> 文件。</p></li>
+        <li><strong>立即关闭隐身窗口</strong><p>导出后立刻关闭该隐身窗口，不要再在里面浏览 YouTube，避免浏览器轮换会话导致 Cookie 提前失效。</p></li>
+        <li><strong>上传到 Karasu 并重试下载</strong><p>前往<a href="#models">设置 → 模型与密钥</a>，在「YouTube 下载凭证」中点击「上传 cookies.txt」。服务端会自动剔除非 YouTube / Google 域名条目并以私有权限保存，完成后即可重试导入。</p></li>
+      </ol>
+      <p class="footnote">下载公开视频通常不需要 Cookies。若日后再次出现登录或人机验证提示，重复上述步骤重新上传覆盖即可；随时可点「清除」删除。</p>
       <h2>精读快捷键</h2>
       <div class="group shortcuts">
         <span>播放或暂停<kbd>空格</kbd></span><span>上句或下句<kbd>← / →</kbd></span>
