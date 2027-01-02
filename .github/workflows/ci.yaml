@@ -33,7 +33,7 @@ jobs:
           docker compose --env-file /dev/null -f compose.dockge.yaml config >/dev/null
           for f in web/static/*.js; do node --check "$f"; done
           ! grep -rn "innerHTML" web/static/
-          python3 -m pip install --quiet --only-binary=:all: numpy av pillow
+          python3 -m pip install --quiet --only-binary=:all: numpy av pillow imageio-ffmpeg
           python3 -B tests/inference.py
           python3 -B tests/recognition.py
 

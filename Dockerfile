@@ -8,12 +8,12 @@ ARG GOPROXY=https://proxy.golang.org
 ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOTELEMETRY=off
 WORKDIR /src
 COPY go.mod go.sum ./
-RUN --mount=type=cache,target=/go/pkg/mod go mod download && go mod verify
+RUN go mod download && go mod verify
 COPY cmd/ cmd/
 COPY internal/ internal/
 COPY worker/ worker/
 COPY web/ web/
-RUN --network=none --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
+RUN --network=none --mount=type=cache,target=/root/.cache/go-build \
     go test -mod=readonly ./... && \
     go build -mod=readonly -trimpath -buildvcs=false -ldflags="-s -w -buildid=" -o /out/karasu ./cmd/karasu && \
     /out/karasu -version
